@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "AI Asistan Bağlantısı";
+    var token = ViewBag.Token as TokenDto;
+    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+<h1 class="h3 mb-3"><i class="bi bi-robot text-vet"></i> Yapay Zekâ Asistanı (MCP) Bağlantısı</h1>
+<p class="text-muted">
+    Bu uygulama bir <strong>MCP sunucusu</strong> içerir. Claude Desktop, VS Code veya MCP Inspector gibi bir istemciyi
+    bağlayarak asistanınıza "Pamuk'un bir sonraki aşısı ne zaman?" diye sorabilirsiniz.
+    Asistan yalnızca <strong>sizin</strong> verilerinize erişir.
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">1. Kişisel erişim anahtarı (JWT, 7 gün geçerli)</h2>
+                @if (token is null)
+                {
+                    <form method="post">
+                        <input type="hidden" name="uret" value="true" />
+                        <button class="btn btn-vet"><i class="bi bi-key"></i> Anahtar Üret</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning small py-2">Bu anahtar şifreniz gibidir; kimseyle paylaşmayın ve GitHub'a koymayın.</div>
+                    <textarea id="token" class="form-control token-kutusu mb-2" rows="5" readonly>@token.Token</textarea>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="kopyala"><i class="bi bi-clipboard"></i> Kopyala</button>
+                    <span class="small text-muted ms-2">Geçerlilik: @token.GecerlilikSonu.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">2. MCP istemcisini bağlayın</h2>
+                <p class="small mb-1"><strong>MCP Inspector</strong> (<code>npx @@modelcontextprotocol/inspector</code>):</p>
+                <ul class="small">
+                    <li>Transport: <code>Streamable HTTP</code></li>
+                    <li>URL: <code>@mcpUrl</code></li>
+                    <li>Header: <code>Authorization: Bearer &lt;anahtar&gt;</code></li>
+                </ul>
+                <p class="small mb-1"><strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>):</p>
+<pre class="small bg-light p-2 border rounded"><code>{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "@mcpUrl",
+               "--header", "Authorization:Bearer ${VET_TOKEN}"],
+      "env": { "VET_TOKEN": "&lt;anahtar&gt;" }
+    }
+  }
+}</code></pre>
+                <p class="small mb-0">Araçlar: <code>hizmetleri_listele</code>, <code>evcil_hayvanlarim</code>, <code>uygun_saatler</code>,
+                    <code>asi_takvimi</code>, <code>randevularim</code>, <code>randevu_olustur</code>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $("#kopyala").on("click", function () {
+        navigator.clipboard.writeText($("#token").val());
+        $(this).html('<i class="bi bi-check2"></i> Kopyalandı');
+    });
+</script>
+}

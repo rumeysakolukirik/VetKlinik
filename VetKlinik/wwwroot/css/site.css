@@ -1,0 +1,35 @@
+:root {
+    --vet: #0f766e;
+    --vet-koyu: #115e59;
+    --vet-acik: #ccfbf1;
+}
+
+.bg-vet { background-color: var(--vet) !important; }
+.text-vet { color: var(--vet) !important; }
+
+.btn-vet { background-color: var(--vet); border-color: var(--vet); color: #fff; }
+.btn-vet:hover, .btn-vet:focus { background-color: var(--vet-koyu); border-color: var(--vet-koyu); color: #fff; }
+
+.hero {
+    background: linear-gradient(135deg, var(--vet) 0%, #14b8a6 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.kart-hover { transition: transform .15s ease, box-shadow .15s ease; }
+.kart-hover:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
+
+.hayvan-foto { width: 100%; height: 180px; object-fit: cover; border-top-left-radius: .375rem; border-top-right-radius: .375rem; }
+.hayvan-foto-yok { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem; background: var(--vet-acik); color: var(--vet); }
+
+.slot-btn { min-width: 70px; }
+.slot-btn.active { background-color: var(--vet); color: #fff; border-color: var(--vet); }
+
+.istatistik { border-left: 4px solid var(--vet); }
+
+.field-validation-error, .validation-summary-errors { color: #dc3545; font-size: .875rem; }
+.input-validation-error { border-color: #dc3545 !important; }
+
+.token-kutusu { font-family: monospace; font-size: .8rem; word-break: break-all; }
+
+.navbar .btn-link.nav-link { text-decoration: none; }

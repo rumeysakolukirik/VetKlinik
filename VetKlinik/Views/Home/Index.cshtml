@@ -1,0 +1,70 @@
+@model AnaSayfaVm
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<section class="hero p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold">Can dostlarınız için kolay randevu</h1>
+            <p class="lead mb-4">Hizmeti ve hekimi seçin, boş saatleri anında görün. Aşı takvimini takip edin; isterseniz yapay zekâ asistanınıza sorun: <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em></p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-light btn-lg" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+            }
+            else
+            {
+                <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+            }
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <i class="bi bi-heart-pulse" style="font-size:8rem; opacity:.85"></i>
+        </div>
+    </div>
+</section>
+
+<h2 class="h4 mb-3"><i class="bi bi-list-check text-vet"></i> Hizmetlerimiz</h2>
+<div class="row g-3 mb-5">
+    @foreach (var h in Model.Hizmetler)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 kart-hover">
+                <div class="card-body">
+                    <h3 class="h6 card-title fw-semibold">@h.Ad</h3>
+                    <p class="card-text text-muted small">@(h.Aciklama ?? "—")</p>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                    <span class="small"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                    <span class="fw-semibold text-vet">@h.Ucret.ToString("C0")</span>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="btn btn-sm btn-vet" asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id">Randevu</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4 mb-3"><i class="bi bi-person-badge text-vet"></i> Hekimlerimiz</h2>
+<div class="row g-3">
+    @foreach (var v in Model.Veterinerler)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="h6 fw-semibold mb-1">@v.AdSoyad</h3>
+                    <div class="mb-2">
+                        @foreach (var u in v.UzmanlikAlanlari)
+                        {
+                            <span class="badge rounded-pill text-bg-light border me-1">@u</span>
+                        }
+                    </div>
+                    <p class="small text-muted mb-0">@string.Join(" · ", v.Hizmetler)</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

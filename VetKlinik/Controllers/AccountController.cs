@@ -1,0 +1,90 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Models;
+using VetKlinik.Services;
+using VetKlinik.ViewModels;
+
+namespace VetKlinik.Controllers;
+
+public class AccountController(
+    UserManager<ApplicationUser> users,
+    SignInManager<ApplicationUser> signIn,
+    TokenService tokens) : AppController
+{
+    [HttpGet]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        ViewBag.ReturnUrl = returnUrl;
+        return View(new GirisVm());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(GirisVm vm, string? returnUrl = null)
+    {
+        ViewBag.ReturnUrl = returnUrl;
+        if (!ModelState.IsValid) return View(vm);
+
+        var sonuc = await signIn.PasswordSignInAsync(vm.Email, vm.Sifre, vm.BeniHatirla, lockoutOnFailure: false);
+        if (!sonuc.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
+            return View(vm);
+        }
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
+        var user = await users.FindByEmailAsync(vm.Email);
+        if (await users.IsInRoleAsync(user!, Roller.Admin)) return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+        if (await users.IsInRoleAsync(user!, Roller.Veteriner)) return RedirectToAction("Index", "VeterinerPanel");
+        return RedirectToAction("Index", "Randevular");
+    }
+
+    [HttpGet]
+    public IActionResult Register() => View(new KayitVm());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(KayitVm vm)
+    {
+        if (!ModelState.IsValid) return View(vm);
+
+        var user = new ApplicationUser
+        {
+            UserName = vm.Email, Email = vm.Email, AdSoyad = vm.AdSoyad, PhoneNumber = vm.Telefon
+        };
+        var sonuc = await users.CreateAsync(user, vm.Sifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var e in sonuc.Errors)
+                ModelState.AddModelError(string.Empty,
+                    e.Code is "DuplicateUserName" or "DuplicateEmail" ? "Bu e-posta ile kayıtlı bir hesap var." : e.Description);
+            return View(vm);
+        }
+
+        // Kayıt olan herkes "Uye" (hayvan sahibi) rolündedir.
+        await users.AddToRoleAsync(user, Roller.Uye);
+        await signIn.SignInAsync(user, isPersistent: false);
+        Bildir("Hoş geldiniz! Şimdi evcil hayvanınızı ekleyebilirsiniz.");
+        return RedirectToAction("Create", "EvcilHayvanlar");
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize]
+    public async Task<IActionResult> Logout()
+    {
+        await signIn.SignOutAsync();
+        return RedirectToAction("Index", "Home");
+    }
+
+    public IActionResult AccessDenied() => View();
+
+    /// <summary>MCP istemcisi (Claude Desktop, MCP Inspector) ve API testi için kişisel JWT üretir.</summary>
+    [Authorize, HttpGet]
+    public IActionResult ApiToken() => View();
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApiToken(bool uret)
+    {
+        var user = await users.GetUserAsync(User);
+        ViewBag.Token = await tokens.UretAsync(user!);
+        return View();
+    }
+}

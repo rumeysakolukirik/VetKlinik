@@ -1,0 +1,49 @@
+@model KayitVm
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4 text-center"><i class="bi bi-person-plus text-vet"></i> Üye Ol</h1>
+                <form asp-action="Register" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="AdSoyad" class="form-label"></label>
+                        <input asp-for="AdSoyad" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="AdSoyad"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-7 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-sm-5 mb-3">
+                            <label asp-for="Telefon" class="form-label"></label>
+                            <input asp-for="Telefon" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                            <span asp-validation-for="Telefon"></span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="SifreTekrar"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-vet w-100">Kayıt Ol</button>
+                </form>
+                <p class="text-center mt-3 mb-0 small">Zaten üye misiniz? <a asp-action="Login">Giriş yapın</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

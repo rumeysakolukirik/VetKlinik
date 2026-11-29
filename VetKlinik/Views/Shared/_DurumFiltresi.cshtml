@@ -1,0 +1,9 @@
+@model RandevuDurumu?
+@* Durum filtreleme butonları; mevcut action'a ?durum=... ile gider *@
+<div class="btn-group btn-group-sm flex-wrap mb-3" role="group" aria-label="Durum filtresi">
+    <a class="btn btn-outline-secondary @(Model is null ? "active" : "")" asp-route-durum="">Tümü</a>
+    @foreach (var d in Enum.GetValues<RandevuDurumu>())
+    {
+        <a class="btn btn-outline-secondary @(Model == d ? "active" : "")" asp-route-durum="@d">@d.Metin()</a>
+    }
+</div>
