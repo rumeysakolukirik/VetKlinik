@@ -1,0 +1,184 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
+using VetKlinik.Models;
+using VetKlinik.Services;
+using VetKlinik.ViewModels;
+
+namespace VetKlinik.Controllers;
+
+/// <summary>
+/// Evcil hayvan CRUD. Tüm sorgular IEvcilHayvanService.Sorgu(k) üzerinden yapılır; bu yüzden
+/// adres çubuğunda id değiştiren bir üye başka birinin hayvanını göremez (404 alır).
+/// </summary>
+[Authorize]
+public class EvcilHayvanlarController(
+    AppDbContext db,
+    IEvcilHayvanService hayvanlar,
+    IRandevuService randevular,
+    UserManager<ApplicationUser> users,
+    IWebHostEnvironment env) : AppController
+{
+    private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
+
+    public async Task<IActionResult> Index(string? ara)
+    {
+        var k = await BaglamAsync();
+        var q = hayvanlar.Sorgu(k);
+        if (!string.IsNullOrWhiteSpace(ara))
+            q = q.Where(e => e.Ad.Contains(ara) || e.Tur.Contains(ara) || (e.Irk != null && e.Irk.Contains(ara)));
+        ViewBag.Ara = ara;
+        ViewBag.Baglam = k;
+        return View(await q.OrderBy(e => e.Ad).ToListAsync());
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var k = await BaglamAsync();
+        var hayvan = await hayvanlar.GetirAsync(id, k);
+        if (hayvan is null) return NotFound();
+
+        ViewBag.Takvim = await hayvanlar.AsiTakvimiAsync(id, k);
+        ViewBag.Randevular = await randevular.Sorgu(k).Where(r => r.EvcilHayvanId == id)
+            .OrderByDescending(r => r.Baslangic).ToListAsync();
+        ViewBag.Duzenleyebilir = hayvanlar.DuzenleyebilirMi(hayvan, k);
+        return View(hayvan);
+    }
+
+    public async Task<IActionResult> Create()
+    {
+        var vm = new EvcilHayvanFormVm();
+        await SahipListesiHazirlaAsync(vm);
+        return View(vm);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(EvcilHayvanFormVm vm)
+    {
+        var k = await BaglamAsync();
+        FotografDogrula(vm.Fotograf);
+        if (k.IsAdmin && string.IsNullOrEmpty(vm.SahipId))
+            ModelState.AddModelError(nameof(vm.SahipId), "Sahip seçin.");
+
+        if (!ModelState.IsValid)
+        {
+            await SahipListesiHazirlaAsync(vm);
+            return View(vm);
+        }
+
+        var hayvan = vm.Hayvan;
+        hayvan.Id = 0;
+        // Sahip her zaman sunucuda belirlenir: üye için kendisi, admin için seçtiği üye.
+        hayvan.SahipId = k.IsAdmin ? vm.SahipId! : k.UserId;
+        hayvan.FotografYolu = await FotografKaydetAsync(vm.Fotograf);
+        db.EvcilHayvanlar.Add(hayvan);
+        await db.SaveChangesAsync();
+        Bildir($"{hayvan.Ad} kaydedildi.");
+        return RedirectToAction(nameof(Details), new { id = hayvan.Id });
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
+        if (hayvan is null) return sonuc!;
+        return View(new EvcilHayvanFormVm { Hayvan = hayvan });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, EvcilHayvanFormVm vm)
+    {
+        var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
+        if (hayvan is null) return sonuc!;
+        FotografDogrula(vm.Fotograf);
+        if (!ModelState.IsValid)
+        {
+            vm.Hayvan.FotografYolu = hayvan.FotografYolu;
+            return View(vm);
+        }
+
+        // Yalnızca formdaki alanlar güncellenir (SahipId gibi alanlar formdan değiştirilemez = overposting koruması)
+        hayvan.Ad = vm.Hayvan.Ad;
+        hayvan.Tur = vm.Hayvan.Tur;
+        hayvan.Irk = vm.Hayvan.Irk;
+        hayvan.DogumTarihi = vm.Hayvan.DogumTarihi;
+        hayvan.Kilo = vm.Hayvan.Kilo;
+        if (vm.Fotograf is not null)
+        {
+            FotografSil(hayvan.FotografYolu);
+            hayvan.FotografYolu = await FotografKaydetAsync(vm.Fotograf);
+        }
+        await db.SaveChangesAsync();
+        Bildir("Bilgiler güncellendi.");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    public async Task<IActionResult> Delete(int id)
+    {
+        var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
+        if (hayvan is null) return sonuc!;
+        ViewBag.RandevuSayisi = await db.Randevular.CountAsync(r => r.EvcilHayvanId == id);
+        return View(hayvan);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
+        if (hayvan is null) return sonuc!;
+        FotografSil(hayvan.FotografYolu);
+        db.EvcilHayvanlar.Remove(hayvan); // aşı kayıtları ve randevular cascade ile silinir
+        await db.SaveChangesAsync();
+        Bildir($"{hayvan.Ad} silindi.", "warning");
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ------------- yardımcılar -------------
+
+    private async Task<(EvcilHayvan?, IActionResult?)> DuzenlenebilirGetirAsync(int id)
+    {
+        var k = await BaglamAsync();
+        var hayvan = await hayvanlar.GetirAsync(id, k);
+        if (hayvan is null) return (null, NotFound());
+        if (!hayvanlar.DuzenleyebilirMi(hayvan, k)) return (null, Forbid());
+        return (hayvan, null);
+    }
+
+    private async Task SahipListesiHazirlaAsync(EvcilHayvanFormVm vm)
+    {
+        if (!User.IsInRole(Roller.Admin)) return;
+        var uyeler = await users.GetUsersInRoleAsync(Roller.Uye);
+        vm.Sahipler = new SelectList(uyeler.OrderBy(u => u.AdSoyad)
+            .Select(u => new { u.Id, Ad = $"{u.AdSoyad} ({u.Email})" }), "Id", "Ad", vm.SahipId);
+    }
+
+    private void FotografDogrula(IFormFile? dosya)
+    {
+        if (dosya is null) return;
+        if (!IzinliUzantilar.Contains(Path.GetExtension(dosya.FileName).ToLowerInvariant()))
+            ModelState.AddModelError(nameof(EvcilHayvanFormVm.Fotograf), "Yalnızca jpg, png veya webp yükleyebilirsiniz.");
+        if (dosya.Length > 2 * 1024 * 1024)
+            ModelState.AddModelError(nameof(EvcilHayvanFormVm.Fotograf), "Fotoğraf en fazla 2 MB olabilir.");
+    }
+
+    private async Task<string?> FotografKaydetAsync(IFormFile? dosya)
+    {
+        if (dosya is null) return null;
+        var klasor = Path.Combine(env.WebRootPath, "uploads");
+        Directory.CreateDirectory(klasor);
+        // Dosya adı kullanıcıdan alınmaz; rastgele ad verilir (path traversal riskine karşı).
+        var ad = $"{Guid.NewGuid():N}{Path.GetExtension(dosya.FileName).ToLowerInvariant()}";
+        await using var fs = System.IO.File.Create(Path.Combine(klasor, ad));
+        await dosya.CopyToAsync(fs);
+        return $"/uploads/{ad}";
+    }
+
+    private void FotografSil(string? yol)
+    {
+        if (string.IsNullOrEmpty(yol)) return;
+        var tam = Path.Combine(env.WebRootPath, yol.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        if (System.IO.File.Exists(tam)) System.IO.File.Delete(tam);
+    }
+}

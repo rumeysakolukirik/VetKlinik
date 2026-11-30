@@ -1,0 +1,50 @@
+@model EvcilHayvanFormVm
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+@if (Model.Sahipler is not null)
+{
+    <div class="mb-3">
+        <label asp-for="SahipId" class="form-label"></label>
+        <select asp-for="SahipId" asp-items="Model.Sahipler" class="form-select">
+            <option value="">-- Üye seçin --</option>
+        </select>
+        <span asp-validation-for="SahipId"></span>
+    </div>
+}
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Hayvan.Ad" class="form-label"></label>
+        <input asp-for="Hayvan.Ad" class="form-control" />
+        <span asp-validation-for="Hayvan.Ad"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Hayvan.Tur" class="form-label"></label>
+        <select asp-for="Hayvan.Tur" asp-items="@(new SelectList(Secenekler.Turler))" class="form-select">
+            <option value="">-- Tür seçin --</option>
+        </select>
+        <span asp-validation-for="Hayvan.Tur"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Hayvan.Irk" class="form-label"></label>
+        <input asp-for="Hayvan.Irk" class="form-control" />
+        <span asp-validation-for="Hayvan.Irk"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Hayvan.DogumTarihi" class="form-label"></label>
+        <input asp-for="Hayvan.DogumTarihi" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Hayvan.DogumTarihi"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Hayvan.Kilo" class="form-label"></label>
+        <input asp-for="Hayvan.Kilo" class="form-control" step="0.01" min="0.01" />
+        <span asp-validation-for="Hayvan.Kilo"></span>
+    </div>
+    <div class="col-12 mb-3">
+        <label asp-for="Fotograf" class="form-label"></label>
+        <input asp-for="Fotograf" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <span asp-validation-for="Fotograf"></span>
+        @if (Model.Hayvan.FotografYolu is not null)
+        {
+            <img src="@Model.Hayvan.FotografYolu" alt="Mevcut fotoğraf" class="mt-2 rounded" style="max-height:100px" />
+        }
+    </div>
+</div>

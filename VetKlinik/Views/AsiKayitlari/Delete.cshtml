@@ -1,0 +1,18 @@
+@model AsiKaydi
+@{
+    var hayvan = (EvcilHayvan)ViewBag.Hayvan;
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+<h1 class="h3 mb-3 text-danger">Aşı kaydı silinsin mi?</h1>
+<div class="card border-danger"><div class="card-body">
+    <dl class="row">
+        <dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@hayvan.Ad</dd>
+        <dt class="col-sm-3">Aşı</dt><dd class="col-sm-9">@Model.AsiAdi</dd>
+        <dt class="col-sm-3">Yapıldığı Tarih</dt><dd class="col-sm-9">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+        <dt class="col-sm-3">Sonraki Doz</dt><dd class="col-sm-9">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "—")</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+        <a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-link">Vazgeç</a>
+    </form>
+</div></div>
