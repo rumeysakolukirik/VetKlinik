@@ -1,0 +1,17 @@
+@model RandevuFormVm
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+<h1 class="h3 mb-3"><i class="bi bi-calendar-plus text-vet"></i> Randevu Al</h1>
+<div class="card"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-vet">Randevu Talebi Oluştur</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        <div class="form-text">Randevunuz "Bekliyor" durumunda oluşur; hekim veya admin onayladığında kesinleşir.</div>
+    </form>
+</div></div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>randevuFormuBaslat();</script>
+}

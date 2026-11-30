@@ -1,0 +1,128 @@
+@model RandevuFormVm
+@*
+    Randevu formu. Hizmet + tarih seçilince jQuery ile REST API'den (/api/uygun-saatler) boş saatler çekilir.
+    Kullanıcı yine de elle saat girebilir; uygun değilse sunucu (RandevuService) nedenini açıklayan bir uyarı döndürür.
+*@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<input type="hidden" asp-for="Id" />
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label"></label>
+        <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+            <option value="0">-- Seçin --</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" class="form-select">
+            <option value="0">-- Seçin --</option>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <option value="@h.Id" data-sure="@h.SureDakika" data-ucret="@h.Ucret.ToString("C0")" selected="@(h.Id == Model.HizmetId)">@h.Ad</option>
+            }
+        </select>
+        <span asp-validation-for="HizmetId"></span>
+        <div class="form-text" id="hizmetBilgi"></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih"></span>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" class="form-select">
+            <option value="0">-- Seçin --</option>
+            @foreach (var v in Model.Veterinerler)
+            {
+                <option value="@v.Id" selected="@(v.Id == Model.VeterinerId)">@v.AdSoyad (@string.Join(", ", v.UzmanlikAlanlari))</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinerId"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" class="form-control" asp-format="{0:HH:mm}" />
+        <span asp-validation-for="Saat"></span>
+    </div>
+</div>
+
+<div class="card bg-light border-0 mb-3">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong class="small"><i class="bi bi-clock-history text-vet"></i> Uygun saatler</strong>
+            <span class="small text-muted" id="slotDurum">Hizmet ve tarih seçin.</span>
+        </div>
+        <div id="slotlar"></div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Not" class="form-label"></label>
+    <textarea asp-for="Not" class="form-control" rows="2" placeholder="Şikâyet, gözlem vb."></textarea>
+    <span asp-validation-for="Not"></span>
+</div>
+
+<script>
+    // Sayfa sonunda jQuery yüklendikten sonra çalışması için fonksiyon olarak tanımlanır.
+    window.randevuFormuBaslat = function () {
+        var $hizmet = $("#HizmetId"), $tarih = $("#Tarih"), $vet = $("#VeterinerId"), $saat = $("#Saat");
+        var tumHekimler = $vet.find("option").clone();
+
+        function hizmetBilgisi() {
+            var o = $hizmet.find(":selected");
+            $("#hizmetBilgi").text(o.val() > 0 ? "Süre: " + o.data("sure") + " dk · Ücret: " + o.data("ucret") : "");
+        }
+
+        // Seçilen hizmeti veren hekimleri REST API'den getir (LINQ filtreli uç)
+        function hekimleriFiltrele() {
+            var id = $hizmet.val();
+            if (!(id > 0)) { $vet.empty().append(tumHekimler.clone()); return; }
+            $.getJSON("/api/veterinerler", { hizmetId: id }).done(function (liste) {
+                var secili = $vet.val();
+                var izinli = liste.map(function (v) { return String(v.id); });
+                $vet.empty().append(tumHekimler.clone().filter(function () {
+                    return this.value === "0" || izinli.indexOf(this.value) >= 0;
+                }));
+                $vet.val(izinli.indexOf(secili) >= 0 ? secili : "0");
+            });
+        }
+
+        function slotlariGetir() {
+            var id = $hizmet.val(), tarih = $tarih.val();
+            var $kutu = $("#slotlar").empty();
+            if (!(id > 0) || !tarih) { $("#slotDurum").text("Hizmet ve tarih seçin."); return; }
+            $("#slotDurum").text("Yükleniyor...");
+            $.getJSON("/api/uygun-saatler", { hizmetId: id, tarih: tarih })
+                .done(function (sonuc) {
+                    var toplam = 0;
+                    sonuc.hekimler.forEach(function (h) {
+                        toplam += h.bosSaatler.length;
+                        var $satir = $("<div class='mb-2'>").append($("<div class='small fw-semibold mb-1'>").text(h.adSoyad));
+                        if (h.bosSaatler.length === 0) $satir.append("<span class='small text-muted'>Bu gün boş saat yok.</span>");
+                        h.bosSaatler.forEach(function (s) {
+                            $("<button type='button' class='btn btn-sm btn-outline-secondary slot-btn me-1 mb-1'>")
+                                .text(s.baslangic).attr("title", s.baslangic + " - " + s.bitis)
+                                .on("click", function () {
+                                    $(".slot-btn").removeClass("active");
+                                    $(this).addClass("active");
+                                    $vet.val(h.veterinerId);
+                                    $saat.val(s.baslangic).trigger("change");
+                                }).appendTo($satir);
+                        });
+                        $kutu.append($satir);
+                    });
+                    $("#slotDurum").text(toplam + " uygun saat (" + sonuc.sureDakika + " dk)");
+                })
+                .fail(function (x) {
+                    $("#slotDurum").text((x.responseJSON && x.responseJSON.mesaj) || "Saatler alınamadı.");
+                });
+        }
+
+        $hizmet.on("change", function () { hizmetBilgisi(); hekimleriFiltrele(); slotlariGetir(); });
+        $tarih.on("change", slotlariGetir);
+        hizmetBilgisi();
+        if ($hizmet.val() > 0) { hekimleriFiltrele(); slotlariGetir(); }
+    };
+</script>

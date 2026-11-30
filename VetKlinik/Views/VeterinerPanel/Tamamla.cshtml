@@ -1,0 +1,25 @@
+@model MuayeneNotuVm
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var r = Model.Randevu!;
+}
+<h1 class="h3 mb-3"><i class="bi bi-journal-medical text-vet"></i> Muayene Notu</h1>
+<div class="card mb-3"><div class="card-body small">
+    <strong>@r.EvcilHayvan?.Ad</strong> (@r.EvcilHayvan?.Tur, @r.EvcilHayvan?.Kilo kg) — @r.Hizmet?.Ad ·
+    @r.Baslangic.ToString("dd.MM.yyyy HH:mm") · Sahibi: @r.EvcilHayvan?.Sahip?.AdSoyad
+    @if (r.SahipNotu is not null) { <div class="mt-1 text-muted">Sahip notu: @r.SahipNotu</div> }
+</div></div>
+<div class="card"><div class="card-body">
+    <form asp-action="Tamamla" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="RandevuId" />
+        <div class="mb-3">
+            <label asp-for="MuayeneNotu" class="form-label"></label>
+            <textarea asp-for="MuayeneNotu" class="form-control" rows="6" placeholder="Bulgular, tanı, tedavi, öneriler..."></textarea>
+            <span asp-validation-for="MuayeneNotu"></span>
+        </div>
+        <button type="submit" class="btn btn-vet">Kaydet ve Tamamla</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

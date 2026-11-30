@@ -1,0 +1,19 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+<h1 class="h3 mb-3 text-danger">Randevu silinsin mi?</h1>
+<div class="card border-danger"><div class="card-body">
+    <p>
+        <strong>@Model.EvcilHayvan?.Ad</strong> — @Model.Hizmet?.Ad, @Model.Veteriner?.AdSoyad<br />
+        @Model.Baslangic.ToString("dd.MM.yyyy HH:mm") <partial name="_DurumRozeti" model="Model.Durum" />
+    </p>
+    @if (!User.IsInRole(Roller.Admin) && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+    {
+        <div class="alert alert-warning">Onaylanmış veya tamamlanmış randevular silinemez. Onaylı randevuyu detay sayfasından iptal edebilirsiniz.</div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    </form>
+</div></div>

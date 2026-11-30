@@ -1,0 +1,63 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    bool gecmis = ViewBag.Gecmis;
+}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0"><i class="bi bi-clipboard2-pulse text-vet"></i> Hekim Paneli</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary @(!gecmis ? "active" : "")" asp-route-gecmis="false">Bugün ve sonrası</a>
+        <a class="btn btn-outline-secondary @(gecmis ? "active" : "")" asp-route-gecmis="true">Geçmiş</a>
+    </div>
+</div>
+@if (ViewBag.BekleyenSayisi > 0)
+{
+    <div class="alert alert-warning py-2"><i class="bi bi-hourglass-split"></i> Onayınızı bekleyen <strong>@ViewBag.BekleyenSayisi</strong> randevu var.</div>
+}
+<partial name="_DurumFiltresi" model="(RandevuDurumu?)ViewBag.Durum" />
+
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead class="table-light">
+    <tr><th>Tarih / Saat</th><th>Hasta</th><th>Sahibi</th><th>Hizmet</th><th>Not</th><th>Durum</th><th class="text-end">İşlem</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy") <strong>@r.Baslangic.ToString("HH:mm")</strong>-@r.Bitis.ToString("HH:mm")</td>
+            <td><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan?.Ad</a> <span class="small text-muted">@r.EvcilHayvan?.Tur</span></td>
+            <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td>
+            <td>@r.Hizmet?.Ad</td>
+            <td class="small">@(r.MuayeneNotu ?? r.SahipNotu)</td>
+            <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+            <td class="text-end text-nowrap">
+                @if (r.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i> Onayla</button>
+                    </form>
+                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#red-@r.Id" title="Reddet"><i class="bi bi-x-lg"></i></button>
+                    <div class="collapse mt-2" id="red-@r.Id">
+                        <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-flex gap-1">
+                            <input name="neden" class="form-control form-control-sm" placeholder="Red nedeni" maxlength="300" />
+                            <button class="btn btn-sm btn-danger">Reddet</button>
+                        </form>
+                    </div>
+                }
+                @if (r.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+                {
+                    <a class="btn btn-sm btn-vet" asp-action="Tamamla" asp-route-id="@r.Id">
+                        <i class="bi bi-journal-medical"></i> @(r.Durum == RandevuDurumu.Tamamlandi ? "Notu Düzenle" : "Muayene Notu")
+                    </a>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="7" class="text-muted">Randevu yok.</td></tr>
+    }
+    </tbody>
+</table>
+</div>
