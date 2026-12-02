@@ -1,0 +1,67 @@
+@model Musaitlik
+@{
+    var v = (Veteriner)ViewBag.Veteriner;
+    ViewData["Title"] = "Müsaitlik - " + v.AdSoyad;
+    var gunler = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+<h1 class="h3 mb-3"><i class="bi bi-clock text-vet"></i> @v.AdSoyad — Müsaitlik Saatleri</h1>
+<p class="text-muted small">Hayvan sahipleri yalnızca bu aralıklara (ve klinik çalışma saatlerine) randevu alabilir.</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <table class="table table-sm align-middle">
+            <thead class="table-light"><tr><th>Gün</th><th>Aralık</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var g in gunler)
+            {
+                var araliklar = v.Musaitlikler.Where(m => m.Gun == g).OrderBy(m => m.BaslangicSaati).ToList();
+                <tr>
+                    <td class="fw-semibold">@g.GunAdi()</td>
+                    <td>
+                        @if (araliklar.Count == 0) { <span class="text-muted small">Çalışmıyor</span> }
+                        @foreach (var m in araliklar)
+                        {
+                            <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline-block me-2 mb-1">
+                                <span class="badge text-bg-light border">@m.BaslangicSaati.ToString("HH:mm")-@m.BitisSaati.ToString("HH:mm")
+                                    <button class="btn btn-link btn-sm p-0 ms-1 text-danger" title="Sil" aria-label="Aralığı sil"><i class="bi bi-x-circle"></i></button>
+                                </span>
+                            </form>
+                        }
+                    </td>
+                    <td></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Aralık Ekle</h2>
+            <form asp-action="Musaitlik" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="VeterinerId" />
+                <div class="mb-2">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <select asp-for="Gun" class="form-select">
+                        @foreach (var g in gunler) { <option value="@g">@g.GunAdi()</option> }
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <label asp-for="BaslangicSaati" class="form-label"></label>
+                        <input asp-for="BaslangicSaati" class="form-control" asp-format="{0:HH:mm}" />
+                        <span asp-validation-for="BaslangicSaati"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label asp-for="BitisSaati" class="form-label"></label>
+                        <input asp-for="BitisSaati" class="form-control" asp-format="{0:HH:mm}" />
+                        <span asp-validation-for="BitisSaati"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-vet">Ekle</button>
+                <a asp-action="Index" class="btn btn-link">Hekim listesi</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

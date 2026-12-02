@@ -1,0 +1,16 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+<h1 class="h3 mb-3 text-danger">@Model.Ad silinsin mi?</h1>
+<div class="card border-danger"><div class="card-body">
+    <p>@Model.Klinik?.Ad · @Model.SureDakika dk · @Model.Ucret.ToString("C2")</p>
+    @if (ViewBag.RandevuSayisi > 0)
+    {
+        <div class="alert alert-warning">Bu hizmete ait @ViewBag.RandevuSayisi randevu var; ciro raporunu korumak için silinemez.</div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
+</div></div>

@@ -1,0 +1,29 @@
+@model List<Klinik>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-building text-vet"></i> Klinikler</h1>
+    <a class="btn btn-vet btn-sm" asp-action="Create"><i class="bi bi-plus-lg"></i> Yeni Klinik</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Ad</th><th>Adres</th><th>Telefon</th><th>Çalışma Saatleri</th><th>Hizmet</th><th>Hekim</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var k in Model)
+    {
+        <tr>
+            <td class="fw-semibold">@k.Ad</td>
+            <td>@k.Adres</td>
+            <td>@k.Telefon</td>
+            <td>@k.AcilisSaati.ToString("HH:mm") - @k.KapanisSaati.ToString("HH:mm")</td>
+            <td>@k.Hizmetler.Count</td>
+            <td>@k.Veterinerler.Count</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@k.Id">Detay</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@k.Id">Düzenle</a>
+                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@k.Id">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

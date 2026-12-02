@@ -1,0 +1,65 @@
+@model VeterinerFormVm
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Veteriner.AdSoyad" class="form-label"></label>
+        <input asp-for="Veteriner.AdSoyad" class="form-control" />
+        <span asp-validation-for="Veteriner.AdSoyad"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Veteriner.KlinikId" class="form-label"></label>
+        <select asp-for="Veteriner.KlinikId" asp-items="Model.Klinikler" class="form-select">
+            <option value="0">-- Seçin --</option>
+        </select>
+        <span asp-validation-for="Veteriner.KlinikId"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Veteriner.Telefon" class="form-label"></label>
+        <input asp-for="Veteriner.Telefon" class="form-control" />
+        <span asp-validation-for="Veteriner.Telefon"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label d-block">Uzmanlık Alanları</label>
+        @foreach (var u in Secenekler.UzmanlikAlanlari)
+        {
+            var id = "uz-" + Array.IndexOf(Secenekler.UzmanlikAlanlari, u);
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="SeciliUzmanliklar" value="@u" id="@id" checked="@Model.SeciliUzmanliklar.Contains(u)" />
+                <label class="form-check-label" for="@id">@u</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label d-block">Verebildiği Hizmetler</label>
+        @foreach (var h in Model.TumHizmetler)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetler" value="@h.Id" id="hz-@h.Id" checked="@Model.SeciliHizmetler.Contains(h.Id)" />
+                <label class="form-check-label" for="hz-@h.Id">@h.Ad</label>
+            </div>
+        }
+    </div>
+</div>
+<fieldset class="border rounded p-3 mb-3">
+    <legend class="float-none w-auto px-2 fs-6">Hekim giriş hesabı (Veteriner rolü)</legend>
+    @if (Model.MevcutHesapEmail is not null)
+    {
+        <p class="mb-0 small">Bağlı hesap: <strong>@Model.MevcutHesapEmail</strong></p>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label asp-for="HesapEmail" class="form-label"></label>
+                <input asp-for="HesapEmail" class="form-control" autocomplete="off" />
+                <span asp-validation-for="HesapEmail"></span>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label asp-for="HesapSifre" class="form-label"></label>
+                <input asp-for="HesapSifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="HesapSifre"></span>
+            </div>
+        </div>
+        <div class="form-text">Doldurulursa hekim kendi randevularını onaylayıp muayene notu girebilir.</div>
+    }
+</fieldset>

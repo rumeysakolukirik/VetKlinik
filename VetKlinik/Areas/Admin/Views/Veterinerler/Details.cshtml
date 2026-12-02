@@ -1,0 +1,24 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+<h1 class="h3 mb-3">@Model.AdSoyad</h1>
+<div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Klinik</dt><dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+        <dt class="col-sm-3">Uzmanlık</dt><dd class="col-sm-9">@Model.UzmanlikAlanlari</dd>
+        <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@Model.Telefon</dd>
+        <dt class="col-sm-3">Giriş hesabı</dt><dd class="col-sm-9">@(Model.User?.Email ?? "—")</dd>
+        <dt class="col-sm-3">Hizmetler</dt><dd class="col-sm-9">@string.Join(", ", Model.Hizmetler.Select(h => h.Ad))</dd>
+        <dt class="col-sm-3">Müsaitlik</dt>
+        <dd class="col-sm-9">
+            @foreach (var g in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati).GroupBy(m => m.Gun))
+            {
+                <div>@g.Key.GunAdi(): @string.Join(", ", g.Select(m => $"{m.BaslangicSaati:HH\\:mm}-{m.BitisSaati:HH\\:mm}"))</div>
+            }
+        </dd>
+    </dl>
+</div></div>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+<a asp-action="Musaitlik" asp-route-id="@Model.Id" class="btn btn-outline-success">Müsaitlik</a>
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>

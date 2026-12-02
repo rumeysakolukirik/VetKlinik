@@ -1,0 +1,35 @@
+@model Klinik
+@{
+    ViewData["Title"] = Model.Ad;
+}
+<h1 class="h3 mb-3">@Model.Ad</h1>
+<div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Adres</dt><dd class="col-sm-9">@Model.Adres</dd>
+        <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@Model.Telefon</dd>
+        <dt class="col-sm-3">Çalışma Saatleri</dt><dd class="col-sm-9">@Model.AcilisSaati.ToString("HH:mm") - @Model.KapanisSaati.ToString("HH:mm")</dd>
+    </dl>
+</div></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header fw-semibold">Hizmetler</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.Hizmetler.OrderBy(x => x.Ad))
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>@h.Ad</span><span class="small text-muted">@h.SureDakika dk · @h.Ucret.ToString("C0")</span></li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header fw-semibold">Hekimler</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Veterinerler.OrderBy(x => x.AdSoyad))
+                {
+                    <li class="list-group-item"><a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@v.Id">@v.AdSoyad</a> <span class="small text-muted">@v.UzmanlikAlanlari</span></li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">Listeye dön</a>

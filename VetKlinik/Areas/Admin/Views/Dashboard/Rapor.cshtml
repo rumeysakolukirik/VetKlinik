@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Ciro Raporu";
+}
+<h1 class="h3 mb-3"><i class="bi bi-bar-chart text-vet"></i> Hizmet Bazlı Randevu ve Ciro Raporu</h1>
+<p class="text-muted small">Veriler REST API'den (<code>GET /api/raporlar/hizmet</code>) jQuery ile çekilir. Ciro yalnızca tamamlanan randevulardan hesaplanır.</p>
+
+<form id="raporForm" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label for="baslangic" class="form-label small">Başlangıç</label>
+        <input type="date" id="baslangic" class="form-control form-control-sm" value="@DateTime.Today.AddMonths(-3).ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <label for="bitis" class="form-label small">Bitiş</label>
+        <input type="date" id="bitis" class="form-control form-control-sm" value="@DateTime.Today.AddMonths(1).ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto"><button class="btn btn-vet btn-sm">Getir</button></div>
+</form>
+
+<div id="hata" class="alert alert-danger d-none"></div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body"><canvas id="grafik" height="260" aria-label="Hizmet bazlı ciro grafiği"></canvas></div></div>
+    </div>
+    <div class="col-lg-6">
+        <table class="table table-sm">
+            <thead class="table-light"><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Ciro</th></tr></thead>
+            <tbody id="satirlar"></tbody>
+            <tfoot class="fw-bold"><tr><td>Toplam</td><td class="text-end" id="topSayi"></td><td></td><td class="text-end" id="topCiro"></td></tr></tfoot>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    $(function () {
+        var tl = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 });
+        var grafik = null;
+
+        function getir() {
+            $("#hata").addClass("d-none");
+            $.getJSON("/api/raporlar/hizmet", { baslangic: $("#baslangic").val(), bitis: $("#bitis").val() })
+                .done(function (r) {
+                    var $tb = $("#satirlar").empty();
+                    r.satirlar.forEach(function (s) {
+                        $("<tr>").append($("<td>").text(s.hizmet), $("<td class='text-end'>").text(s.randevuSayisi),
+                            $("<td class='text-end'>").text(s.tamamlananSayisi), $("<td class='text-end'>").text(tl.format(s.ciro))).appendTo($tb);
+                    });
+                    if (r.satirlar.length === 0) $tb.append("<tr><td colspan='4' class='text-muted'>Kayıt yok.</td></tr>");
+                    $("#topSayi").text(r.toplamRandevu);
+                    $("#topCiro").text(tl.format(r.toplamCiro));
+
+                    if (grafik) grafik.destroy();
+                    grafik = new Chart($("#grafik"), {
+                        type: "bar",
+                        data: {
+                            labels: r.satirlar.map(function (s) { return s.hizmet; }),
+                            datasets: [
+                                { label: "Ciro (₺)", data: r.satirlar.map(function (s) { return s.ciro; }), backgroundColor: "#0f766e", yAxisID: "y" },
+                                { label: "Randevu", data: r.satirlar.map(function (s) { return s.randevuSayisi; }), backgroundColor: "#99f6e4", yAxisID: "y1" }
+                            ]
+                        },
+                        options: { scales: { y: { beginAtZero: true, position: "left" }, y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { precision: 0 } } } }
+                    });
+                })
+                .fail(function (x) {
+                    $("#hata").removeClass("d-none").text((x.responseJSON && x.responseJSON.mesaj) || "Rapor alınamadı.");
+                });
+        }
+
+        $("#raporForm").on("submit", function (e) { e.preventDefault(); getir(); });
+        getir();
+    });
+</script>
+}
