@@ -1,46 +1,75 @@
 @model AnaSayfaVm
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var girisli = User.Identity?.IsAuthenticated == true;
+    // Hızlı işlem kutuları: (başlık, açıklama, ikon, bağlantı)
+    var islemler = new List<(string Baslik, string Aciklama, string Ikon, string? Link)>
+    {
+        ("Randevu Al", "Hizmet ve hekim seçin", "calendar-plus", Url.Action("Create", "Randevular")),
+        ("Randevularım", "Geçmiş ve yaklaşan", "calendar-check", Url.Action("Index", "Randevular")),
+        ("Evcil Hayvanlarım", "Kayıt ve bilgiler", "heart", Url.Action("Index", "EvcilHayvanlar")),
+        ("Aşı Takvimi", "Yaklaşan dozlar", "shield-plus", Url.Action("Index", "EvcilHayvanlar")),
+        ("Hekimlerimiz", "Uzmanlık alanları", "person-badge", "#hekimler"),
+        ("AI Asistan", "MCP ile bağlanın", "robot", Url.Action("ApiToken", "Account")),
+    };
 }
 
-<section class="hero p-4 p-md-5 mb-5 shadow-sm">
-    <div class="row align-items-center">
+<section class="hero p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center position-relative" style="z-index:1">
         <div class="col-lg-8">
-            <h1 class="display-6 fw-bold">Can dostlarınız için kolay randevu</h1>
+            <span class="badge bg-light text-dark mb-3"><i class="bi bi-clock"></i> Hafta içi 09:00 - 18:00</span>
+            <h1 class="display-6 fw-bold mb-3">Can dostlarınız için kolay randevu</h1>
             <p class="lead mb-4">Hizmeti ve hekimi seçin, boş saatleri anında görün. Aşı takvimini takip edin; isterseniz yapay zekâ asistanınıza sorun: <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em></p>
-            @if (User.Identity?.IsAuthenticated == true)
+            @if (girisli)
             {
-                <a class="btn btn-light btn-lg" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
-                <a class="btn btn-outline-light btn-lg" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                <a class="btn btn-light btn-lg fw-semibold text-primary" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
             }
             else
             {
-                <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
-                <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                <a class="btn btn-light btn-lg fw-semibold text-primary" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+                <a class="btn btn-outline-light btn-lg ms-1" asp-controller="Account" asp-action="Login">Giriş Yap</a>
             }
         </div>
         <div class="col-lg-4 text-center d-none d-lg-block">
-            <i class="bi bi-heart-pulse" style="font-size:8rem; opacity:.85"></i>
+            <i class="bi bi-heart-pulse" style="font-size:8rem; opacity:.9"></i>
         </div>
     </div>
 </section>
 
-<h2 class="h4 mb-3"><i class="bi bi-list-check text-vet"></i> Hizmetlerimiz</h2>
+<h2 class="h5 bolum-baslik mb-3"><i class="bi bi-lightning-charge text-vet"></i> Hızlı İşlemler</h2>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-5">
+    @foreach (var (baslik, aciklama, ikon, link) in islemler)
+    {
+        // Giriş gerektiren işlemler için giriş yapmamış kullanıcıyı giriş sayfasına gönder
+        var hedef = girisli || link == "#hekimler" ? link : Url.Action("Login", "Account");
+        <div class="col">
+            <a href="@hedef" class="islem-kutusu">
+                <span class="islem-ikon"><i class="bi bi-@ikon"></i></span>
+                <span class="islem-baslik">@baslik</span>
+                <span class="islem-aciklama">@aciklama</span>
+            </a>
+        </div>
+    }
+</div>
+
+<h2 class="h5 bolum-baslik mb-3"><i class="bi bi-list-check text-vet"></i> Hizmetlerimiz</h2>
 <div class="row g-3 mb-5">
     @foreach (var h in Model.Hizmetler)
     {
         <div class="col-sm-6 col-lg-4">
             <div class="card h-100 kart-hover">
                 <div class="card-body">
-                    <h3 class="h6 card-title fw-semibold">@h.Ad</h3>
-                    <p class="card-text text-muted small">@(h.Aciklama ?? "—")</p>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h3 class="h6 card-title fw-semibold mb-0">@h.Ad</h3>
+                        <span class="badge text-bg-light border"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                    </div>
+                    <p class="card-text text-muted small mb-0">@(h.Aciklama ?? "Klinik hizmeti")</p>
                 </div>
                 <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-                    <span class="small"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
-                    <span class="fw-semibold text-vet">@h.Ucret.ToString("C0")</span>
-                    @if (User.Identity?.IsAuthenticated == true)
+                    <span class="fw-bold fs-6" style="color:var(--ana)">@h.Ucret.ToString("C0")</span>
+                    @if (girisli)
                     {
-                        <a class="btn btn-sm btn-vet" asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id">Randevu</a>
+                        <a class="btn btn-sm btn-vet" asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id">Randevu Al <i class="bi bi-arrow-right"></i></a>
                     }
                 </div>
             </div>
@@ -48,21 +77,25 @@
     }
 </div>
 
-<h2 class="h4 mb-3"><i class="bi bi-person-badge text-vet"></i> Hekimlerimiz</h2>
+<h2 class="h5 bolum-baslik mb-3" id="hekimler"><i class="bi bi-person-badge text-vet"></i> Hekimlerimiz</h2>
 <div class="row g-3">
     @foreach (var v in Model.Veterinerler)
     {
+        var bas = string.Concat(v.AdSoyad.Replace("Vet. Hek. ", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
         <div class="col-md-6 col-lg-4">
             <div class="card h-100">
-                <div class="card-body">
-                    <h3 class="h6 fw-semibold mb-1">@v.AdSoyad</h3>
-                    <div class="mb-2">
-                        @foreach (var u in v.UzmanlikAlanlari)
-                        {
-                            <span class="badge rounded-pill text-bg-light border me-1">@u</span>
-                        }
+                <div class="card-body d-flex gap-3">
+                    <span class="hekim-avatar">@bas</span>
+                    <div>
+                        <h3 class="h6 fw-semibold mb-1">@v.AdSoyad</h3>
+                        <div class="mb-2">
+                            @foreach (var u in v.UzmanlikAlanlari)
+                            {
+                                <span class="badge rounded-pill me-1" style="background:var(--ikincil-acik);color:var(--ikincil)">@u</span>
+                            }
+                        </div>
+                        <p class="small text-muted mb-0">@string.Join(" · ", v.Hizmetler)</p>
                     </div>
-                    <p class="small text-muted mb-0">@string.Join(" · ", v.Hizmetler)</p>
                 </div>
             </div>
         </div>

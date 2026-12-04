@@ -15,7 +15,7 @@
             }
             else
             {
-                <div class="hayvan-foto-yok rounded-top"><i class="bi bi-heart"></i></div>
+                <div class="hayvan-foto-yok rounded-top" aria-hidden="true">@(Model.Tur switch { "Kedi" => "🐱", "Köpek" => "🐶", "Kuş" => "🐦", "Tavşan" => "🐰", "Hamster" => "🐹", "Sürüngen" => "🦎", _ => "🐾" })</div>
             }
             <div class="card-body">
                 <h1 class="h3">@Model.Ad</h1>

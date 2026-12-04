@@ -4,29 +4,61 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Pati Veteriner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
 <header>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-vet shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">
-                <i class="bi bi-heart-pulse-fill"></i> Pati Veteriner
+    <div class="ust-cizgi"></div>
+
+    @* Üst bant: logo + kullanıcı bilgisi *@
+    <div class="ust-bant">
+        <div class="container d-flex justify-content-between align-items-center py-3 gap-3">
+            <a class="marka" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="marka-ikon"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span>
+                    <span class="marka-ad d-block">Pati Veteriner</span>
+                    <span class="marka-alt d-none d-sm-block">Randevu ve Hasta Takip Sistemi</span>
+                </span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+            <div class="d-flex align-items-center gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="kullanici-rozet d-none d-md-inline-flex">
+                        <i class="bi bi-person-circle"></i> @User.Identity.Name
+                    </span>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> Çıkış</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary btn-sm" asp-area="" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                    <a class="btn btn-vet btn-sm" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* Ana menü *@
+    <nav class="navbar navbar-expand-lg navbar-dark ana-menu p-0">
+        <div class="container">
+            <button class="navbar-toggler my-2" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
                     aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="anaMenu">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Ana Sayfa</a></li>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Create">Randevu Al</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus"></i> Randevu Al</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index"><i class="bi bi-heart"></i> Evcil Hayvanlar</a></li>
                     }
                     @if (User.IsInRole(Roller.Veteriner))
                     {
@@ -36,38 +68,27 @@
                     {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-speedometer2"></i> Admin
+                                <i class="bi bi-speedometer2"></i> Yönetim
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Panel</a></li>
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid me-2"></i>Panel</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Randevular" asp-action="Index"><i class="bi bi-calendar3 me-2"></i>Tüm Randevular</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Klinikler" asp-action="Index">Klinikler</a></li>
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veteriner Hekimler</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Klinikler" asp-action="Index"><i class="bi bi-building me-2"></i>Klinikler</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index"><i class="bi bi-list-check me-2"></i>Hizmetler</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index"><i class="bi bi-person-badge me-2"></i>Veteriner Hekimler</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Rapor">Ciro Raporu</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Rapor"><i class="bi bi-bar-chart me-2"></i>Ciro Raporu</a></li>
                             </ul>
                         </li>
                     }
                 </ul>
-                <ul class="navbar-nav">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <ul class="navbar-nav">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="ApiToken" title="MCP / API erişim anahtarı"><i class="bi bi-robot"></i> AI Asistan</a></li>
-                        <li class="nav-item"><span class="nav-link text-white-50">@User.Identity.Name</span></li>
-                        <li class="nav-item">
-                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-link nav-link">Çıkış</button>
-                            </form>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş</a></li>
-                        <li class="nav-item"><a class="btn btn-light btn-sm mt-1 ms-lg-2" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a></li>
-                    }
-                </ul>
+                    </ul>
+                }
             </div>
         </div>
     </nav>
@@ -76,7 +97,7 @@
 <main class="container py-4 flex-grow-1">
     @if (TempData["Mesaj"] is string mesaj)
     {
-        <div class="alert alert-@(TempData["MesajTuru"] ?? "success") alert-dismissible fade show" role="alert">
+        <div class="alert alert-@(TempData["MesajTuru"] ?? "success") alert-dismissible fade show shadow-sm" role="alert">
             @mesaj
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
         </div>
@@ -84,10 +105,34 @@
     @RenderBody()
 </main>
 
-<footer class="border-top py-3 text-muted small bg-light">
-    <div class="container d-flex justify-content-between flex-wrap gap-2">
-        <span>&copy; @DateTime.Now.Year Pati Veteriner Kliniği — Web Programlama Projesi</span>
-        <span><a href="/api/veterinerler" target="_blank">REST API</a> · MCP: <code>/mcp</code></span>
+<footer class="alt-bilgi pt-4 pb-3 mt-4">
+    <div class="container">
+        <div class="row g-4 small">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-heart-pulse-fill fs-4 text-white"></i>
+                    <span class="text-white fw-semibold">Pati Veteriner Kliniği</span>
+                </div>
+                <p class="mb-0">Can dostlarınız için çevrim içi randevu, aşı takibi ve muayene geçmişi.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="baslik">Hızlı Erişim</div>
+                <ul class="list-unstyled mb-0">
+                    <li><a asp-area="" asp-controller="Randevular" asp-action="Create">Randevu Al</a></li>
+                    <li><a asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a></li>
+                    <li><a asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="baslik">Geliştiriciler İçin</div>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="/api/veterinerler" target="_blank">REST API</a></li>
+                    <li><a asp-area="" asp-controller="Account" asp-action="ApiToken">MCP Sunucusu (<code class="text-white-50">/mcp</code>)</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary my-3" />
+        <div class="small text-center">&copy; @DateTime.Now.Year Pati Veteriner Kliniği · Web Programlama Projesi</div>
     </div>
 </footer>
 
