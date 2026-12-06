@@ -89,13 +89,17 @@
             });
         }
 
+        var sonIstek = 0; // aynı anda giden isteklerde yalnızca en sonuncusunun sonucu gösterilir
+
         function slotlariGetir() {
-            var id = $hizmet.val(), tarih = $tarih.val();
+            var id = $hizmet.val(), tarih = $tarih.val(), istekNo = ++sonIstek;
             var $kutu = $("#slotlar").empty();
             if (!(id > 0) || !tarih) { $("#slotDurum").text("Hizmet ve tarih seçin."); return; }
             $("#slotDurum").text("Yükleniyor...");
             $.getJSON("/api/uygun-saatler", { hizmetId: id, tarih: tarih })
                 .done(function (sonuc) {
+                    if (istekNo !== sonIstek) return;
+                    $kutu.empty();
                     var toplam = 0;
                     sonuc.hekimler.forEach(function (h) {
                         toplam += h.bosSaatler.length;
@@ -116,6 +120,7 @@
                     $("#slotDurum").text(toplam + " uygun saat (" + sonuc.sureDakika + " dk)");
                 })
                 .fail(function (x) {
+                    if (istekNo !== sonIstek) return;
                     $("#slotDurum").text((x.responseJSON && x.responseJSON.mesaj) || "Saatler alınamadı.");
                 });
         }
