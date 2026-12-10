@@ -9,6 +9,8 @@ public class AnaSayfaVm
 {
     public List<HizmetDto> Hizmetler { get; set; } = [];
     public List<VeterinerDto> Veterinerler { get; set; } = [];
+    /// <summary>Hekimlerin müsaitlik ve klinik saatlerinden üretilen çalışma saati yazısı (ör. "Pzt–Cum 09:00–17:00").</summary>
+    public string CalismaSaatleri { get; set; } = string.Empty;
 }
 
 public class GirisVm

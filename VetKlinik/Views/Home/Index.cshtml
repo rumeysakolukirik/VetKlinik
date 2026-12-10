@@ -17,7 +17,10 @@
 <section class="hero p-4 p-md-5 mb-4 shadow-sm">
     <div class="row align-items-center position-relative" style="z-index:1">
         <div class="col-lg-8">
-            <span class="badge bg-light text-dark mb-3"><i class="bi bi-clock"></i> Hafta içi 09:00 - 18:00</span>
+            @if (!string.IsNullOrEmpty(Model.CalismaSaatleri))
+            {
+                <span class="badge bg-light text-dark mb-3 text-wrap text-start"><i class="bi bi-clock"></i> @Model.CalismaSaatleri</span>
+            }
             <h1 class="display-6 fw-bold mb-3">Can dostlarınız için kolay randevu</h1>
             <p class="lead mb-4">Hizmeti ve hekimi seçin, boş saatleri anında görün. Aşı takvimini takip edin; isterseniz yapay zekâ asistanınıza sorun: <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em></p>
             @if (girisli)
