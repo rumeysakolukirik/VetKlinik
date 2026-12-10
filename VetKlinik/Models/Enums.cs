@@ -27,4 +27,13 @@ public static class Secenekler
 
     public static readonly string[] UzmanlikAlanlari =
         ["Küçük Hayvan", "Egzotik Hayvan", "Cerrahi", "Dermatoloji", "Diş Sağlığı", "Dahiliye", "Bakım"];
+
+    /// <summary>Fotoğrafı olmayan hayvan için türüne göre hazır çizim (yoksa null).</summary>
+    public static string? TurResmi(string? tur) => tur switch
+    {
+        "Kedi" => "/img/hayvanlar/kedi.svg",
+        "Köpek" => "/img/hayvanlar/kopek.svg",
+        "Tavşan" => "/img/hayvanlar/tavsan.svg",
+        _ => null
+    };
 }

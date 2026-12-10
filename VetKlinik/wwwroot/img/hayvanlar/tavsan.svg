@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Hollanda Lop tavşan çizimi">
+  <defs>
+    <radialGradient id="arka" cx="50%" cy="38%" r="80%">
+      <stop offset="0" stop-color="#f8f6ff"/>
+      <stop offset="1" stop-color="#dcd6f2"/>
+    </radialGradient>
+    <radialGradient id="kurk" cx="42%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#eadccb"/>
+      <stop offset="0.6" stop-color="#c9ac8d"/>
+      <stop offset="1" stop-color="#9c7d5f"/>
+    </radialGradient>
+    <linearGradient id="kulak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8977a"/>
+      <stop offset="1" stop-color="#8d6c50"/>
+    </linearGradient>
+    <radialGradient id="goz" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#6b4a33"/>
+      <stop offset="1" stop-color="#150d08"/>
+    </radialGradient>
+    <filter id="bulanik" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <rect width="400" height="300" fill="url(#arka)"/>
+  <!-- çimen ve havuç süsleri -->
+  <g opacity=".5">
+    <path d="M40 270 q6 -24 10 0 q4 -30 9 0 q5 -22 9 0" fill="none" stroke="#7fb77e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M330 272 q6 -24 10 0 q4 -30 9 0 q5 -22 9 0" fill="none" stroke="#7fb77e" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(330 70) rotate(35)" opacity=".55">
+    <path d="M0 0 L8 40 L16 0 Z" fill="#f29a4a"/>
+    <path d="M4 0 l-6 -12 M8 0 l0 -14 M12 0 l6 -12" stroke="#5fa35f" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(0 -6)">
+    <ellipse cx="200" cy="284" rx="112" ry="12" fill="#3b3450" opacity=".18" filter="url(#bulanik)"/>
+
+    <!-- gövde -->
+    <ellipse cx="200" cy="230" rx="92" ry="60" fill="url(#kurk)"/>
+    <ellipse cx="200" cy="246" rx="48" ry="34" fill="#f3e9dc" opacity=".85"/>
+    <!-- arka bacaklar -->
+    <ellipse cx="128" cy="270" rx="34" ry="16" fill="#b39374"/>
+    <ellipse cx="272" cy="270" rx="34" ry="16" fill="#b39374"/>
+    <!-- ön patiler -->
+    <ellipse cx="180" cy="280" rx="15" ry="9" fill="#f6efe6" stroke="#d8c8b4" stroke-width="1.5"/>
+    <ellipse cx="220" cy="280" rx="15" ry="9" fill="#f6efe6" stroke="#d8c8b4" stroke-width="1.5"/>
+
+    <!-- baş -->
+    <ellipse cx="200" cy="142" rx="62" ry="56" fill="url(#kurk)"/>
+    <!-- taç (lop tavşanlarda kulak kökü) -->
+    <ellipse cx="200" cy="92" rx="40" ry="14" fill="#a8896c"/>
+
+    <!-- sarkık kulaklar -->
+    <path d="M166 92 C128 92 112 146 118 196 C122 222 150 226 158 202 C166 172 176 126 172 98 Z" fill="url(#kulak)"/>
+    <path d="M160 108 C140 116 130 154 134 190 C136 204 148 206 152 194 C158 168 164 132 162 110 Z" fill="#e6b9b0" opacity=".75"/>
+    <path d="M234 92 C272 92 288 146 282 196 C278 222 250 226 242 202 C234 172 224 126 228 98 Z" fill="url(#kulak)"/>
+    <path d="M240 108 C260 116 270 154 266 190 C264 204 252 206 248 194 C242 168 236 132 238 110 Z" fill="#e6b9b0" opacity=".75"/>
+
+    <!-- yanaklar -->
+    <ellipse cx="178" cy="170" rx="26" ry="20" fill="#e7d6c2"/>
+    <ellipse cx="222" cy="170" rx="26" ry="20" fill="#e7d6c2"/>
+    <ellipse cx="170" cy="168" rx="9" ry="5" fill="#f2a9a6" opacity=".35"/>
+    <ellipse cx="230" cy="168" rx="9" ry="5" fill="#f2a9a6" opacity=".35"/>
+
+    <!-- gözler -->
+    <g>
+      <circle cx="173" cy="138" r="11" fill="url(#goz)"/>
+      <circle cx="169" cy="133" r="3.6" fill="#fff"/>
+      <circle cx="177" cy="142" r="1.5" fill="#fff" opacity=".7"/>
+    </g>
+    <g>
+      <circle cx="227" cy="138" r="11" fill="url(#goz)"/>
+      <circle cx="223" cy="133" r="3.6" fill="#fff"/>
+      <circle cx="231" cy="142" r="1.5" fill="#fff" opacity=".7"/>
+    </g>
+
+    <!-- burun ve ağız -->
+    <path d="M193 158 C193 154 207 154 207 158 C207 162 202 165 200 166 C198 165 193 162 193 158 Z" fill="#e48f97"/>
+    <path d="M200 166 L200 172 M200 172 C196 177 190 177 187 173 M200 172 C204 177 210 177 213 173" stroke="#7a5c4c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="196.5" y="174" width="7" height="7" rx="1.5" fill="#fffdf8" stroke="#d8cbbb" stroke-width="1"/>
+
+    <!-- bıyıklar -->
+    <g stroke="#8f7a67" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".8">
+      <path d="M180 166 C160 160 142 160 124 164"/>
+      <path d="M180 171 C162 172 146 176 130 184"/>
+      <path d="M220 166 C240 160 258 160 276 164"/>
+      <path d="M220 171 C238 172 254 176 270 184"/>
+    </g>
+  </g>
+</svg>

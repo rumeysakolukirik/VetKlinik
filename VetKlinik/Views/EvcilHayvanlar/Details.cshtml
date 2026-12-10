@@ -13,6 +13,10 @@
             {
                 <img src="@Model.FotografYolu" class="hayvan-foto" alt="@Model.Ad" />
             }
+            else if (Secenekler.TurResmi(Model.Tur) is string resim)
+            {
+                <img src="@resim" class="hayvan-foto hayvan-cizim" alt="@Model.Tur çizimi" />
+            }
             else
             {
                 <div class="hayvan-foto-yok rounded-top" aria-hidden="true">@(Model.Tur switch { "Kedi" => "🐱", "Köpek" => "🐶", "Kuş" => "🐦", "Tavşan" => "🐰", "Hamster" => "🐹", "Sürüngen" => "🦎", _ => "🐾" })</div>

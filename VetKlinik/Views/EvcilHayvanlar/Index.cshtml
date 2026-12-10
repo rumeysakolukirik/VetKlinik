@@ -34,6 +34,10 @@
                 {
                     <img src="@e.FotografYolu" class="hayvan-foto" alt="@e.Ad" />
                 }
+                else if (Secenekler.TurResmi(e.Tur) is string resim)
+                {
+                    <img src="@resim" class="hayvan-foto hayvan-cizim" alt="@e.Tur çizimi" />
+                }
                 else
                 {
                     <div class="hayvan-foto-yok rounded-top" aria-hidden="true">@TurSimgesi(e.Tur)</div>

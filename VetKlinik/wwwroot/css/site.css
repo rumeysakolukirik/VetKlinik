@@ -178,6 +178,7 @@ main h1.h3:not(.text-center), main h1.h4:not(.text-center) {
 
 /* ---------------- Evcil hayvan kartları ---------------- */
 .hayvan-foto { width: 100%; height: 180px; object-fit: cover; border-top-left-radius: var(--radius); border-top-right-radius: var(--radius); }
+.hayvan-cizim { object-fit: cover; object-position: center 40%; }
 .hayvan-foto-yok {
     height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem;
     background: linear-gradient(135deg, var(--ana-acik), var(--ikincil-acik)); color: var(--ana);
