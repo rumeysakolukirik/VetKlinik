@@ -178,8 +178,27 @@ public class EvcilHayvanlarController(
         if (dosya is null) return;
         if (!IzinliUzantilar.Contains(Path.GetExtension(dosya.FileName).ToLowerInvariant()))
             ModelState.AddModelError(nameof(EvcilHayvanFormVm.Fotograf), "Yalnızca jpg, png veya webp yükleyebilirsiniz.");
+        else if (!GercekResimMi(dosya))
+            ModelState.AddModelError(nameof(EvcilHayvanFormVm.Fotograf), "Dosya geçerli bir resim değil (jpg, png veya webp olmalı).");
         if (dosya.Length > 2 * 1024 * 1024)
             ModelState.AddModelError(nameof(EvcilHayvanFormVm.Fotograf), "Fotoğraf en fazla 2 MB olabilir.");
+    }
+
+    /// <summary>
+    /// Uzantıya güvenmeden dosyanın ilk baytlarına ("imza") bakar: adı resim.jpg yapılmış
+    /// bir yazı dosyası reddedilir. JPG: FF D8 FF · PNG: 89 50 4E 47 · WebP: "RIFF....WEBP".
+    /// </summary>
+    private static bool GercekResimMi(IFormFile dosya)
+    {
+        var b = new byte[12];
+        using var s = dosya.OpenReadStream();
+        var okunan = s.ReadAtLeast(b, b.Length, throwOnEndOfStream: false);
+        if (okunan < 4) return false;
+        var jpg = b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF;
+        var png = b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+        var webp = okunan >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                   && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
+        return jpg || png || webp;
     }
 
     private async Task<string?> FotografKaydetAsync(IFormFile? dosya)

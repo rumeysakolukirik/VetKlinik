@@ -111,7 +111,28 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
             tarih.ToString(DtoDonusturucu.TarihBicimi, CultureInfo.InvariantCulture), sonuc);
     }
 
+    /// <summary>
+    /// "Saat boş mu?" kontrolü ile kaydetme arasında başka bir istek araya girmesin diye
+    /// randevu oluşturma/güncelleme tek tek (sırayla) yapılır. Aksi halde aynı anda gelen
+    /// iki istek de kontrolü geçip aynı saate çift randevu açabilir.
+    /// </summary>
+    private static readonly SemaphoreSlim KayitKilidi = new(1, 1);
+
     public async Task<IslemSonucu<Randevu>> OlusturAsync(RandevuOlusturDto t, KullaniciBaglami k)
+    {
+        await KayitKilidi.WaitAsync();
+        try { return await OlusturKilitliAsync(t, k); }
+        finally { KayitKilidi.Release(); }
+    }
+
+    public async Task<IslemSonucu> GuncelleAsync(int id, RandevuOlusturDto t, KullaniciBaglami k)
+    {
+        await KayitKilidi.WaitAsync();
+        try { return await GuncelleKilitliAsync(id, t, k); }
+        finally { KayitKilidi.Release(); }
+    }
+
+    private async Task<IslemSonucu<Randevu>> OlusturKilitliAsync(RandevuOlusturDto t, KullaniciBaglami k)
     {
         // Uzunluk sınırı burada da denetlenir: MCP aracı form/API doğrulamasından geçmez.
         if (t.Not?.Length > NotSiniri) return IslemSonucu<Randevu>.Hata($"Not en fazla {NotSiniri} karakter olabilir.");
@@ -153,7 +174,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         return IslemSonucu<Randevu>.Tamam(randevu);
     }
 
-    public async Task<IslemSonucu> GuncelleAsync(int id, RandevuOlusturDto t, KullaniciBaglami k)
+    private async Task<IslemSonucu> GuncelleKilitliAsync(int id, RandevuOlusturDto t, KullaniciBaglami k)
     {
         var r = await db.Randevular.Include(x => x.EvcilHayvan).FirstOrDefaultAsync(x => x.Id == id);
         if (r is null || !(k.IsAdmin || r.EvcilHayvan!.SahipId == k.UserId))
