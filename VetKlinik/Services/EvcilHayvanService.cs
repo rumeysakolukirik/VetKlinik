@@ -14,6 +14,7 @@ public interface IEvcilHayvanService
     Task<EvcilHayvan?> AdaGoreBulAsync(string ad, KullaniciBaglami k);
     Task<AsiTakvimiDto?> AsiTakvimiAsync(int evcilHayvanId, KullaniciBaglami k);
     Task<AsiKaydi?> AsiGetirAsync(int asiId, KullaniciBaglami k);
+    Task<bool> AyniAdVarMiAsync(string sahipId, string ad, int? haricId = null);
 }
 
 /// <summary>Evcil hayvan ve aşı kayıtlarının erişim kuralları ile aşı takvimi hesabı.</summary>
@@ -72,6 +73,19 @@ public class EvcilHayvanService(AppDbContext db, TimeProvider saat) : IEvcilHayv
                 .OrderBy(a => a.SonrakiDozTarihi).Select(a => a.ToDto()).ToList(),
             GecikmisDozlar: bekleyen.Where(a => a.SonrakiDozTarihi < bugun)
                 .OrderBy(a => a.SonrakiDozTarihi).Select(a => a.ToDto()).ToList());
+    }
+
+    /// <summary>
+    /// Aynı sahibin iki hayvanı aynı adı taşıyamaz (Pamuk = pamuk). MCP araçları hayvanı adıyla bulduğu için
+    /// ad, sahibin hayvanları arasında tek olmalıdır.
+    /// </summary>
+    public async Task<bool> AyniAdVarMiAsync(string sahipId, string ad, int? haricId = null)
+    {
+        var adlar = await db.EvcilHayvanlar
+            .Where(e => e.SahipId == sahipId && e.Id != (haricId ?? 0))
+            .Select(e => e.Ad).ToListAsync();
+        ad = ad.Trim();
+        return adlar.Any(a => string.Compare(a.Trim(), ad, Tr, CompareOptions.IgnoreCase) == 0);
     }
 
     /// <summary>Aşı kaydına, hayvanını görebilen kullanıcı (sahip, admin, ilgili hekim) erişebilir.</summary>

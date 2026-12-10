@@ -21,6 +21,7 @@ public class DashboardController(AppDbContext db, UserManager<ApplicationUser> u
     public async Task<IActionResult> Index()
     {
         var bugun = DateTime.Today;
+        var simdi = DateTime.Now; // saati geçmiş bekleyen randevular onaylanamaz, "onay bekleyen" sayılmaz
         var vm = new DashboardVm
         {
             KlinikSayisi = await db.Klinikler.CountAsync(),
@@ -28,10 +29,10 @@ public class DashboardController(AppDbContext db, UserManager<ApplicationUser> u
             VeterinerSayisi = await db.Veterinerler.CountAsync(),
             UyeSayisi = (await users.GetUsersInRoleAsync(Roller.Uye)).Count,
             HayvanSayisi = await db.EvcilHayvanlar.CountAsync(),
-            BekleyenRandevu = await db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor),
+            BekleyenRandevu = await db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor && r.Baslangic > simdi),
             BugunkuRandevu = await db.Randevular.CountAsync(r => r.Baslangic >= bugun && r.Baslangic < bugun.AddDays(1)),
             SonBekleyenler = await db.Randevular.Include(r => r.EvcilHayvan).Include(r => r.Veteriner).Include(r => r.Hizmet)
-                .Where(r => r.Durum == RandevuDurumu.Bekliyor).OrderBy(r => r.Baslangic).Take(5).ToListAsync()
+                .Where(r => r.Durum == RandevuDurumu.Bekliyor && r.Baslangic > simdi).OrderBy(r => r.Baslangic).Take(5).ToListAsync()
         };
         return View(vm);
     }
@@ -366,6 +367,9 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
         {
             if (await db.Veterinerler.AnyAsync(v => v.UserId == user.Id))
                 return (null, "Bu e-posta başka bir hekime bağlı.");
+            // Mevcut bir üyenin veya adminin hesabı sessizce hekime çevrilmesin.
+            if (await users.IsInRoleAsync(user, Roller.Uye) || await users.IsInRoleAsync(user, Roller.Admin))
+                return (null, "Bu e-posta bir üye veya yönetici hesabına ait. Hekim için farklı bir e-posta girin.");
         }
         else
         {

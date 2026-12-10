@@ -177,6 +177,8 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         var (r, hata) = await HekimIslemiIcinGetirAsync(id, k);
         if (r is null) return hata!;
         if (r.Durum != RandevuDurumu.Bekliyor) return IslemSonucu.Hata("Yalnızca bekleyen randevular onaylanabilir.");
+        if (r.Baslangic <= Simdi)
+            return IslemSonucu.Hata("Saati geçmiş bir randevu onaylanamaz; bu talebi reddedebilirsiniz.");
         r.Durum = RandevuDurumu.Onaylandi;
         await db.SaveChangesAsync();
         return IslemSonucu.Tamam();

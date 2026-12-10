@@ -34,9 +34,16 @@
             <td class="text-end text-nowrap">
                 @if (r.Durum == RandevuDurumu.Bekliyor)
                 {
-                    <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
-                        <button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i> Onayla</button>
-                    </form>
+                    @if (r.Baslangic > DateTime.Now)
+                    {
+                        <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i> Onayla</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="small text-muted me-1" title="Saati geçmiş randevu onaylanamaz">Saati geçti</span>
+                    }
                     <button class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#red-@r.Id" title="Reddet"><i class="bi bi-x-lg"></i></button>
                     <div class="collapse mt-2" id="red-@r.Id">
                         <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-flex gap-1">

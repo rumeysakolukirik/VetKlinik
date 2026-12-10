@@ -62,6 +62,10 @@ public class EvcilHayvanlarController(
         FotografDogrula(vm.Fotograf);
         if (k.IsAdmin && string.IsNullOrEmpty(vm.SahipId))
             ModelState.AddModelError(nameof(vm.SahipId), "Sahip seçin.");
+        var sahipId = k.IsAdmin ? vm.SahipId : k.UserId;
+        if (!string.IsNullOrWhiteSpace(vm.Hayvan.Ad) && sahipId is not null
+            && await hayvanlar.AyniAdVarMiAsync(sahipId, vm.Hayvan.Ad))
+            ModelState.AddModelError("Hayvan.Ad", "Bu adda kayıtlı bir hayvan zaten var. Lütfen farklı bir ad verin.");
 
         if (!ModelState.IsValid)
         {
@@ -93,6 +97,8 @@ public class EvcilHayvanlarController(
         var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
         if (hayvan is null) return sonuc!;
         FotografDogrula(vm.Fotograf);
+        if (!string.IsNullOrWhiteSpace(vm.Hayvan.Ad) && await hayvanlar.AyniAdVarMiAsync(hayvan.SahipId, vm.Hayvan.Ad, hayvan.Id))
+            ModelState.AddModelError("Hayvan.Ad", "Bu adda kayıtlı bir hayvan zaten var. Lütfen farklı bir ad verin.");
         if (!ModelState.IsValid)
         {
             vm.Hayvan.FotografYolu = hayvan.FotografYolu;

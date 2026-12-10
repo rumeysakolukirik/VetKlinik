@@ -99,6 +99,10 @@ Randevu **Bekliyor** durumunda oluşur → Admin veya ilgili hekim **Onaylar / R
 
 Kayıt bütünlüğü: Üye, onaylanmış veya tamamlanmış randevuyu silemez. Böyle bir randevusu olan hayvanı da silemez, çünkü muayene geçmişi ve ciro kaydı korunur. Admin bu kayıtları silebilir.
 
+Diğer kurallar:
+- Saati geçmiş bir randevu onaylanamaz, sadece reddedilebilir.
+- Bir üyenin iki hayvanı aynı adı taşıyamaz (Pamuk = pamuk). MCP araçları hayvanı adıyla bulduğu için bu kural, yanlış hayvanın seçilmesini önler.
+
 ### Yetkilendirme (id değiştirme koruması)
 
 Her sorgu, kullanıcının rolüne göre filtrelenmiş bir `IQueryable` üzerinden yapılır (`RandevuService.Sorgu(k)`, `EvcilHayvanService.Sorgu(k)`):

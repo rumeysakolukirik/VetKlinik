@@ -22,7 +22,10 @@
                 <a class="btn btn-sm btn-outline-secondary" asp-area="" asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" title="Detay"><i class="bi bi-eye"></i></a>
                 @if (r.Durum == RandevuDurumu.Bekliyor)
                 {
-                    <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i></button></form>
+                    @if (r.Baslangic > DateTime.Now)
+                    {
+                        <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i></button></form>
+                    }
                     <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-danger" title="Reddet"><i class="bi bi-x-lg"></i></button></form>
                 }
                 <form asp-action="Sil" asp-route-id="@r.Id" method="post" class="d-inline" data-onay="Randevu kalıcı olarak silinsin mi?">
