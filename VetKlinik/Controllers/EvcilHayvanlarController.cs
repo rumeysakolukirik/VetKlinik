@@ -64,6 +64,13 @@ public class EvcilHayvanlarController(
         FotografDogrula(vm.Fotograf);
         if (k.IsAdmin && string.IsNullOrEmpty(vm.SahipId))
             ModelState.AddModelError(nameof(vm.SahipId), "Sahip seçin.");
+        else if (k.IsAdmin)
+        {
+            // Formdan gelen sahip gerçekten var olan bir üye olmalı (hekim/admin hayvan sahibi olamaz).
+            var sahip = await users.FindByIdAsync(vm.SahipId!);
+            if (sahip is null || !await users.IsInRoleAsync(sahip, Roller.Uye))
+                ModelState.AddModelError(nameof(vm.SahipId), "Geçerli bir üye seçin.");
+        }
         var sahipId = k.IsAdmin ? vm.SahipId : k.UserId;
         if (!string.IsNullOrWhiteSpace(vm.Hayvan.Ad) && sahipId is not null
             && await hayvanlar.AyniAdVarMiAsync(sahipId, vm.Hayvan.Ad))

@@ -77,7 +77,16 @@ builder.Services.AddScoped<IKatalogService, KatalogService>();
 builder.Services.AddScoped<TokenService>();
 
 // Zorunlu alanlar açıkça [Required] ile belirtilir; SahipId gibi sunucuda atanan alanlar formdan beklenmez.
-builder.Services.AddControllersWithViews(o => o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+builder.Services.AddControllersWithViews(o =>
+{
+    o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    TurkceMesajlar.Uygula(o); // hazır İngilizce doğrulama mesajları yerine Türkçe
+})
+// API'de geçersiz istek (400) cevabı da diğer hatalar gibi {mesaj, detaylar} biçiminde ve Türkçe olsun
+.ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
+    new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new VetKlinik.Dtos.HataDto("Gönderilen bilgiler geçersiz.",
+        ctx.ModelState.SelectMany(kv => kv.Value!.Errors.Select(e => TurkceMesajlar.ApiHatasi(kv.Key, e.ErrorMessage)))
+            .Distinct().ToList())));
 
 // ---------- MCP sunucusu ----------
 builder.Services.AddMcpServer(o =>
