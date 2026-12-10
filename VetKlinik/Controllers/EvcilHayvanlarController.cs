@@ -27,12 +27,14 @@ public class EvcilHayvanlarController(
     public async Task<IActionResult> Index(string? ara)
     {
         var k = await BaglamAsync();
-        var q = hayvanlar.Sorgu(k);
+        var liste = await hayvanlar.Sorgu(k).OrderBy(e => e.Ad).ToListAsync();
+        // Ad, tür veya ırkta Türkçe harf duyarsız arama (pamuk = Pamuk, karabaş = KARABAŞ)
         if (!string.IsNullOrWhiteSpace(ara))
-            q = q.Where(e => e.Ad.Contains(ara) || e.Tur.Contains(ara) || (e.Irk != null && e.Irk.Contains(ara)));
+            liste = liste.Where(e => TurkceArama.Icerir(e.Ad, ara) || TurkceArama.Icerir(e.Tur, ara)
+                                     || TurkceArama.Icerir(e.Irk, ara)).ToList();
         ViewBag.Ara = ara;
         ViewBag.Baglam = k;
-        return View(await q.OrderBy(e => e.Ad).ToListAsync());
+        return View(liste);
     }
 
     public async Task<IActionResult> Details(int id)

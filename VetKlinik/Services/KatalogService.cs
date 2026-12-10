@@ -30,10 +30,12 @@ public class KatalogService(AppDbContext db) : IKatalogService
 
         // LINQ ile filtreleme: hizmet, uzmanlık alanı, klinik
         if (hizmetId is not null) q = q.Where(v => v.Hizmetler.Any(h => h.Id == hizmetId));
-        if (!string.IsNullOrWhiteSpace(uzmanlik)) q = q.Where(v => v.UzmanlikAlanlari.Contains(uzmanlik));
         if (klinikId is not null) q = q.Where(v => v.KlinikId == klinikId);
 
         var liste = await q.OrderBy(v => v.AdSoyad).ToListAsync();
+        // Uzmanlık araması Türkçe harf duyarsız (cerrahi = Cerrahi)
+        if (!string.IsNullOrWhiteSpace(uzmanlik))
+            liste = liste.Where(v => TurkceArama.Icerir(v.UzmanlikAlanlari, uzmanlik)).ToList();
         return liste.Select(v => v.ToDto()).ToList();
     }
 

@@ -192,9 +192,12 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
     public async Task<IActionResult> Index(string? uzmanlik)
     {
         var q = db.Veterinerler.Include(v => v.Klinik).Include(v => v.Hizmetler).Include(v => v.User).AsQueryable();
-        if (!string.IsNullOrEmpty(uzmanlik)) q = q.Where(v => v.UzmanlikAlanlari.Contains(uzmanlik));
+        var liste = await q.OrderBy(v => v.AdSoyad).ToListAsync();
+        // Türkçe harf duyarsız uzmanlık filtresi (cerrahi = Cerrahi)
+        if (!string.IsNullOrWhiteSpace(uzmanlik))
+            liste = liste.Where(v => TurkceArama.Icerir(v.UzmanlikAlanlari, uzmanlik)).ToList();
         ViewBag.Uzmanlik = uzmanlik;
-        return View(await q.OrderBy(v => v.AdSoyad).ToListAsync());
+        return View(liste);
     }
 
     public async Task<IActionResult> Details(int id)

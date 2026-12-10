@@ -94,3 +94,15 @@ public static class DtoDonusturucu
             r.Baslangic.ToString(TarihSaatBicimi, Inv), r.Bitis.ToString(TarihSaatBicimi, Inv),
             r.SureDakika, r.Ucret, r.Durum.Metin(), r.SahipNotu, r.MuayeneNotu, r.RedNedeni);
 }
+
+/// <summary>
+/// Türkçe kurallara göre büyük/küçük harf duyarsız metin araması (pamuk = PAMUK, karabaş = KARABAŞ).
+/// SQLite bunu Türkçe harflerde yapamadığından filtre bellekte uygulanır; listeler küçük olduğundan sorun değildir.
+/// </summary>
+public static class TurkceArama
+{
+    private static readonly CompareInfo Tr = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+
+    public static bool Icerir(string? metin, string aranan) =>
+        metin is not null && Tr.IndexOf(metin, aranan.Trim(), CompareOptions.IgnoreCase) >= 0;
+}
