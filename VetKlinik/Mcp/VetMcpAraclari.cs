@@ -78,7 +78,7 @@ public class VetMcpAraclari(
         [Description("Hizmet Id")] int hizmetId,
         [Description("Veteriner hekim Id (uygun_saatler sonucundaki veterinerId)")] int veterinerId,
         [Description("Başlangıç tarihi ve saati, 'YYYY-MM-DD HH:mm' biçiminde. Örn: 2026-11-25 10:30")] string tarihSaat,
-        [Description("Hekime iletilecek isteğe bağlı not")] string? not = null)
+        [Description("Hekime iletilecek isteğe bağlı not (en fazla 500 karakter)")] string? not = null)
     {
         var k = await BaglamAsync();
         if (!DateTime.TryParseExact(tarihSaat, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var bas))

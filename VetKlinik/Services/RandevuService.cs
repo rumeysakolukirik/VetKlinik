@@ -31,6 +31,10 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
 
     private DateTime Simdi => saat.GetLocalNow().DateTime;
 
+    // Randevu modelindeki [StringLength] sınırlarıyla aynı (sunucu tarafı doğrulama)
+    private const int NotSiniri = 500;
+    private const int RedNedeniSiniri = 300;
+
     /// <summary>Kullanıcının görmeye yetkili olduğu randevular. Id değiştirerek başkasının randevusu görülemez.</summary>
     public IQueryable<Randevu> Sorgu(KullaniciBaglami k)
     {
@@ -103,6 +107,9 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
 
     public async Task<IslemSonucu<Randevu>> OlusturAsync(RandevuOlusturDto t, KullaniciBaglami k)
     {
+        // Uzunluk sınırı burada da denetlenir: MCP aracı form/API doğrulamasından geçmez.
+        if (t.Not?.Length > NotSiniri) return IslemSonucu<Randevu>.Hata($"Not en fazla {NotSiniri} karakter olabilir.");
+
         // Üye yalnızca kendi hayvanı için randevu alabilir (admin herkes için).
         var hayvan = await db.EvcilHayvanlar
             .FirstOrDefaultAsync(e => e.Id == t.EvcilHayvanId && (k.IsAdmin || e.SahipId == k.UserId));
@@ -147,6 +154,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
             return IslemSonucu.BulunamadiHatasi("Randevu bulunamadı.");
         if (r.Durum != RandevuDurumu.Bekliyor)
             return IslemSonucu.Hata("Yalnızca onay bekleyen randevular değiştirilebilir.");
+        if (t.Not?.Length > NotSiniri) return IslemSonucu.Hata($"Not en fazla {NotSiniri} karakter olabilir.");
 
         var hayvan = await db.EvcilHayvanlar
             .FirstOrDefaultAsync(e => e.Id == t.EvcilHayvanId && (k.IsAdmin || e.SahipId == k.UserId));
@@ -189,6 +197,8 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         var (r, hata) = await HekimIslemiIcinGetirAsync(id, k);
         if (r is null) return hata!;
         if (r.Durum != RandevuDurumu.Bekliyor) return IslemSonucu.Hata("Yalnızca bekleyen randevular reddedilebilir.");
+        if (neden?.Trim().Length > RedNedeniSiniri)
+            return IslemSonucu.Hata($"Red nedeni en fazla {RedNedeniSiniri} karakter olabilir.");
         r.Durum = RandevuDurumu.Reddedildi;
         r.RedNedeni = string.IsNullOrWhiteSpace(neden) ? null : neden.Trim();
         await db.SaveChangesAsync();
