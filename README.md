@@ -103,6 +103,8 @@ Diğer kurallar:
 - Saati geçmiş bir randevu onaylanamaz, sadece reddedilebilir.
 - Randevu en fazla 6 ay ileriye alınabilir.
 - Bir üyenin iki hayvanı aynı adı taşıyamaz (Pamuk = pamuk). MCP araçları hayvanı adıyla bulduğu için bu kural, yanlış hayvanın seçilmesini önler.
+- Doğum tarihi gelecekte veya 100 yıldan eski olamaz. Aşı, hayvanın doğumundan önce yapılmış olamaz; sonraki doz en fazla 10 yıl sonrası olabilir.
+- Kilo ve ücret alanlarında Türkçe yazım geçerlidir: `4,5` ve `4.5` ikisi de 4,5 olarak kaydedilir (`OndalikSayiBinder`).
 - Bir hekim yalnızca kendi kliniğinin hizmetlerini verebilir. Böylece randevu, hizmetin göründüğü kliniğin saatlerine göre alınır.
 
 ### Yetkilendirme (id değiştirme koruması)

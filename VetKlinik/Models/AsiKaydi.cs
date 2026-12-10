@@ -31,5 +31,10 @@ public class AsiKaydi : IValidatableObject
             yield return new ValidationResult("Yapıldığı tarih gelecekte olamaz.", [nameof(YapildigiTarih)]);
         if (SonrakiDozTarihi is { } d && d <= YapildigiTarih)
             yield return new ValidationResult("Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.", [nameof(SonrakiDozTarihi)]);
+        if (SonrakiDozTarihi is { } s && s > YapildigiTarih.AddYears(SonrakiDozEnFazlaYil))
+            yield return new ValidationResult($"Sonraki doz, yapıldığı tarihten en fazla {SonrakiDozEnFazlaYil} yıl sonra olabilir.", [nameof(SonrakiDozTarihi)]);
+        // Aşının hayvanın doğumundan önce yapılamayacağı kuralı hayvan bilgisi gerektirdiği için controller'dadır.
     }
+
+    public const int SonrakiDozEnFazlaYil = 10;
 }

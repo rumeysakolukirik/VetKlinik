@@ -26,6 +26,7 @@ public class AsiKayitlariController(AppDbContext db, IEvcilHayvanService hayvanl
     {
         var hayvan = await hayvanlar.GetirAsync(asi.EvcilHayvanId, await BaglamAsync());
         if (hayvan is null) return NotFound();
+        DogumdanOnceMi(asi.YapildigiTarih, hayvan);
         if (!ModelState.IsValid)
         {
             ViewBag.Hayvan = hayvan;
@@ -51,6 +52,7 @@ public class AsiKayitlariController(AppDbContext db, IEvcilHayvanService hayvanl
         var k = await BaglamAsync();
         var asi = await hayvanlar.AsiGetirAsync(id, k);
         if (asi is null) return NotFound();
+        if (await hayvanlar.GetirAsync(asi.EvcilHayvanId, k) is { } h) DogumdanOnceMi(form.YapildigiTarih, h);
         if (!ModelState.IsValid)
         {
             form.Id = id;
@@ -85,5 +87,13 @@ public class AsiKayitlariController(AppDbContext db, IEvcilHayvanService hayvanl
         await db.SaveChangesAsync();
         Bildir("Aşı kaydı silindi.", "warning");
         return RedirectToAction("Details", "EvcilHayvanlar", new { id = asi.EvcilHayvanId });
+    }
+
+    /// <summary>Aşı, hayvanın doğum tarihinden önce yapılmış olamaz.</summary>
+    private void DogumdanOnceMi(DateOnly yapildigiTarih, EvcilHayvan hayvan)
+    {
+        if (yapildigiTarih < hayvan.DogumTarihi)
+            ModelState.AddModelError(nameof(AsiKaydi.YapildigiTarih),
+                $"Aşı, hayvanın doğum tarihinden ({hayvan.DogumTarihi:dd.MM.yyyy}) önce yapılmış olamaz.");
     }
 }

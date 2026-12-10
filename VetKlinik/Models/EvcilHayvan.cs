@@ -41,5 +41,11 @@ public class EvcilHayvan : IValidatableObject
     {
         if (DogumTarihi > DateOnly.FromDateTime(DateTime.Today))
             yield return new ValidationResult("Doğum tarihi gelecekte olamaz.", [nameof(DogumTarihi)]);
+        if (DogumTarihi < EnEskiDogumTarihi)
+            yield return new ValidationResult($"Doğum tarihi {EnFazlaYas} yıldan eski olamaz.", [nameof(DogumTarihi)]);
     }
+
+    /// <summary>Kabul edilen en yüksek yaş (uzun yaşayan sürüngenler de düşünülerek).</summary>
+    public const int EnFazlaYas = 100;
+    public static DateOnly EnEskiDogumTarihi => DateOnly.FromDateTime(DateTime.Today).AddYears(-EnFazlaYas);
 }

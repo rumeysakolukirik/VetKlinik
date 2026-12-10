@@ -30,7 +30,8 @@
     </div>
     <div class="col-md-3 mb-3">
         <label asp-for="Hayvan.DogumTarihi" class="form-label"></label>
-        <input asp-for="Hayvan.DogumTarihi" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <input asp-for="Hayvan.DogumTarihi" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")"
+               min="@EvcilHayvan.EnEskiDogumTarihi.ToString("yyyy-MM-dd")" />
         <span asp-validation-for="Hayvan.DogumTarihi"></span>
     </div>
     <div class="col-md-3 mb-3">

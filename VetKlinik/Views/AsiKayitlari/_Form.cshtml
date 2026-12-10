@@ -17,7 +17,8 @@
     </div>
     <div class="col-md-3 mb-3">
         <label asp-for="YapildigiTarih" class="form-label"></label>
-        <input asp-for="YapildigiTarih" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <input asp-for="YapildigiTarih" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")"
+               min="@((ViewBag.Hayvan as EvcilHayvan)?.DogumTarihi.ToString("yyyy-MM-dd"))" />
         <span asp-validation-for="YapildigiTarih"></span>
     </div>
     <div class="col-md-3 mb-3">

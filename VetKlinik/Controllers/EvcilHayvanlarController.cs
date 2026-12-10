@@ -108,6 +108,11 @@ public class EvcilHayvanlarController(
         FotografDogrula(vm.Fotograf);
         if (!string.IsNullOrWhiteSpace(vm.Hayvan.Ad) && await hayvanlar.AyniAdVarMiAsync(hayvan.SahipId, vm.Hayvan.Ad, hayvan.Id))
             ModelState.AddModelError("Hayvan.Ad", "Bu adda kayıtlı bir hayvan zaten var. Lütfen farklı bir ad verin.");
+        // Doğum tarihi, kayıtlı ilk aşıdan sonraya alınamaz (aşı doğumdan önce yapılmış olamaz).
+        var ilkAsi = await db.AsiKayitlari.Where(a => a.EvcilHayvanId == id)
+            .OrderBy(a => a.YapildigiTarih).Select(a => (DateOnly?)a.YapildigiTarih).FirstOrDefaultAsync();
+        if (ilkAsi is { } ilk && vm.Hayvan.DogumTarihi > ilk)
+            ModelState.AddModelError("Hayvan.DogumTarihi", $"Doğum tarihi, ilk aşı tarihinden ({ilk:dd.MM.yyyy}) sonra olamaz.");
         if (!ModelState.IsValid)
         {
             vm.Hayvan.FotografYolu = hayvan.FotografYolu;

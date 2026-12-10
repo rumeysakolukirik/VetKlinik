@@ -85,6 +85,7 @@ builder.Services.AddControllersWithViews(o =>
 {
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     TurkceMesajlar.Uygula(o); // hazır İngilizce doğrulama mesajları yerine Türkçe
+    o.ModelBinderProviders.Insert(0, new OndalikSayiBinderProvider()); // "4,5" = 4,5 (45 değil)
 })
 // API'de geçersiz istek (400) cevabı da diğer hatalar gibi {mesaj, detaylar} biçiminde ve Türkçe olsun
 .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
