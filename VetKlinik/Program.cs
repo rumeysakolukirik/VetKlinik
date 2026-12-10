@@ -99,7 +99,16 @@ builder.Services.AddMcpServer(o =>
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
-    });
+    })
+    // Eksik/hatalı parametrede SDK'nın İngilizce genel hatasını Türkçe ve açıklayıcı hale getir
+    .WithRequestFilters(f => f.AddCallToolFilter(next => async (ctx, ct) =>
+    {
+        try { return McpHataCevirici.Cevir(ctx.Params, await next(ctx, ct)); }
+        catch (Exception ex) when (ex is not OperationCanceledException && ex is not ModelContextProtocol.McpException)
+        {
+            return McpHataCevirici.Cevir(ctx.Params, null);
+        }
+    }));
 
 var app = builder.Build();
 

@@ -318,12 +318,14 @@ Araçlar `Mcp/VetMcpAraclari.cs` içindedir ve yalnızca token sahibinin verisin
      "mcpServers": {
        "vetklinik": {
          "command": "npx",
-         "args": ["-y", "mcp-remote", "http://localhost:5080/mcp", "--header", "Authorization:Bearer ${VET_TOKEN}"],
-         "env": { "VET_TOKEN": "<anahtar>" }
+         "args": ["-y", "mcp-remote", "http://localhost:5080/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+         "env": { "AUTH_HEADER": "Bearer <anahtar>" }
        }
      }
    }
    ```
+   > `Bearer <anahtar>` kısmı bilerek `env` içine yazılmıştır: Windows'taki Claude Desktop, `args` içindeki
+   > boşlukları bozduğu için `"Authorization:Bearer ..."` şeklinde boşluklu yazım orada çalışmayabilir.
 
 ### MCP istemcisinden çağrı
 

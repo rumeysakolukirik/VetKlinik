@@ -48,11 +48,13 @@
     "vetklinik": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "@mcpUrl",
-               "--header", "Authorization:Bearer ${VET_TOKEN}"],
-      "env": { "VET_TOKEN": "&lt;anahtar&gt;" }
+               "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer &lt;anahtar&gt;" }
     }
   }
 }</code></pre>
+                <p class="small text-muted">Not: <code>Bearer</code> ile anahtar arasındaki boşluk Windows'ta bozulmasın diye
+                    <code>env</code> içine yazılır.</p>
                 <p class="small mb-0">Araçlar: <code>hizmetleri_listele</code>, <code>evcil_hayvanlarim</code>, <code>uygun_saatler</code>,
                     <code>asi_takvimi</code>, <code>randevularim</code>, <code>randevu_olustur</code>.</p>
             </div>
