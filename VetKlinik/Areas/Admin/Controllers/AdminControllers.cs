@@ -414,7 +414,7 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
         {
             user = new ApplicationUser { UserName = email, Email = email, AdSoyad = adSoyad, EmailConfirmed = true };
             var sonuc = await users.CreateAsync(user, sifre);
-            if (!sonuc.Succeeded) return (null, string.Join(" ", sonuc.Errors.Select(e => e.Description)));
+            if (!sonuc.Succeeded) return (null, string.Join(" ", sonuc.Errors.Select(e => e.Description).Distinct()));
         }
         if (!await users.IsInRoleAsync(user, Roller.Veteriner)) await users.AddToRoleAsync(user, Roller.Veteriner);
         return (user, null);

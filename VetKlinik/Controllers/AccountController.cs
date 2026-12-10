@@ -54,9 +54,10 @@ public class AccountController(
         var sonuc = await users.CreateAsync(user, vm.Sifre);
         if (!sonuc.Succeeded)
         {
-            foreach (var e in sonuc.Errors)
-                ModelState.AddModelError(string.Empty,
-                    e.Code is "DuplicateUserName" or "DuplicateEmail" ? "Bu e-posta ile kayıtlı bir hesap var." : e.Description);
+            // Mesajlar TurkceKimlikHatalari'ndan Türkçe gelir. Aynı e-posta için Identity iki hata verir
+            // (DuplicateUserName + DuplicateEmail); ikisi de aynı mesaj olduğundan bir kez gösterilir.
+            foreach (var mesaj in sonuc.Errors.Select(e => e.Description).Distinct())
+                ModelState.AddModelError(string.Empty, mesaj);
             return View(vm);
         }
 

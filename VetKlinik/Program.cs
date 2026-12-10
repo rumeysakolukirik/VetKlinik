@@ -28,7 +28,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
         o.Password.RequireUppercase = false;
         o.Password.RequireNonAlphanumeric = false;
         o.User.RequireUniqueEmail = true;
+        // Kullanıcı adı = e-posta. Varsayılan liste yalnızca İngilizce harflere izin verdiği için
+        // "rümeysa@..." gibi Türkçe harfli adresler reddediliyordu. E-posta biçimi formda [EmailAddress] ile denetlenir.
+        o.User.AllowedUserNameCharacters = string.Empty;
     })
+    .AddErrorDescriber<TurkceKimlikHatalari>()   // Identity'nin hazır İngilizce hata mesajları yerine Türkçe
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
