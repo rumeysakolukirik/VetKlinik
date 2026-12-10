@@ -306,6 +306,8 @@ Araçlar `Mcp/VetMcpAraclari.cs` içindedir ve yalnızca token sahibinin verisin
    `uygun_saatler` ve `randevularim` araçlarını butonlarla çağırır (`wwwroot/js/mcp-dene.js`). Tarayıcı, `/mcp` ucuna
    asistanın gönderdiği JSON-RPC `tools/call` isteğinin aynısını, sunucunun o kullanıcı için ürettiği 1 saatlik JWT ile
    gönderir. Yapay zekâ kullanılmaz; sonuç tablo olarak, ham MCP cevabı da altta gösterilir.
+
+   ![AI Asistan sayfası - Araçları deneyin (asi_takvimi)](docs/ekranlar/ai-asistan.png)
 1. Uygulamada giriş yapın → menüde **AI Asistan** → **Anahtar Üret** (veya `POST /api/auth/token`).
 2. **MCP Inspector:**
    ```powershell
