@@ -33,7 +33,8 @@ public class TokenService(IConfiguration config, UserManager<ApplicationUser> us
         return new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
     }
 
-    public async Task<TokenDto> UretAsync(ApplicationUser user)
+    /// <param name="sure">Anahtarın geçerlilik süresi; verilmezse 7 gün.</param>
+    public async Task<TokenDto> UretAsync(ApplicationUser user, TimeSpan? sure = null)
     {
         var roller = await users.GetRolesAsync(user);
         var claims = new List<Claim>
@@ -43,7 +44,7 @@ public class TokenService(IConfiguration config, UserManager<ApplicationUser> us
         };
         claims.AddRange(roller.Select(r => new Claim(ClaimTypes.Role, r)));
 
-        var sonu = DateTime.UtcNow.AddDays(7);
+        var sonu = DateTime.UtcNow.Add(sure ?? TimeSpan.FromDays(7));
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
         var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {

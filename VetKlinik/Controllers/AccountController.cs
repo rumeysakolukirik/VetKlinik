@@ -78,13 +78,28 @@ public class AccountController(
 
     /// <summary>MCP istemcisi (Claude Desktop, MCP Inspector) ve API testi için kişisel JWT üretir.</summary>
     [Authorize, HttpGet]
-    public IActionResult ApiToken() => View();
+    public async Task<IActionResult> ApiToken()
+    {
+        await DenemeAnahtariHazirlaAsync();
+        return View();
+    }
 
     [Authorize, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ApiToken(bool uret)
     {
         var user = await users.GetUserAsync(User);
         ViewBag.Token = await tokens.UretAsync(user!);
+        await DenemeAnahtariHazirlaAsync();
         return View();
+    }
+
+    /// <summary>
+    /// Sayfadaki "Araçları dene" bölümü, tarayıcıdan /mcp ucunu çağırır. /mcp yalnızca JWT kabul ettiği için
+    /// bu bölüme o kullanıcıya ait, 1 saat geçerli kısa ömürlü bir anahtar verilir.
+    /// </summary>
+    private async Task DenemeAnahtariHazirlaAsync()
+    {
+        var user = await users.GetUserAsync(User);
+        ViewBag.DenemeAnahtari = (await tokens.UretAsync(user!, TimeSpan.FromHours(1))).Token;
     }
 }
