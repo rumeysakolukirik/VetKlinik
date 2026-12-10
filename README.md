@@ -294,10 +294,10 @@ Araçlar `Mcp/VetMcpAraclari.cs` içindedir ve yalnızca token sahibinin verisin
 | Araç | Tür | Açıklama |
 |---|---|---|
 | `hizmetleri_listele()` | okuma | Hizmetler (id, süre, ücret) |
-| `evcil_hayvanlarim()` | okuma | Kullanıcının hayvanları |
+| `evcil_hayvanlarim()` | okuma | Erişilebilen hayvanlar (üye: kendi hayvanları, hekim: hastaları, admin: tümü) |
 | `uygun_saatler(hizmetId, tarih)` | okuma | O gün boş olan hekim ve saatler |
 | `asi_takvimi(hayvanAdi, evcilHayvanId?)` | okuma | Geçmiş, yaklaşan ve gecikmiş aşılar. Hekim/admin için aynı adda birden fazla hasta varsa seçenekleri listeler. |
-| `randevularim(sadeceYaklasan)` | okuma | Kullanıcının randevuları |
+| `randevularim(sadeceYaklasan)` | okuma | Randevular (üye: kendi hayvanlarının, hekim: kendisine alınanlar, admin: tümü) |
 | `randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarihSaat, not)` | **yazma** | "Bekliyor" randevu oluşturur; çakışma varsa nedenini açıklar |
 
 ### Bağlanma

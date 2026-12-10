@@ -29,11 +29,13 @@ public class VetMcpAraclari(
     public Task<List<HizmetDto>> HizmetleriListele() => katalog.HizmetlerAsync();
 
     [McpServerTool(Name = "evcil_hayvanlarim", ReadOnly = true)]
-    [Description("Giriş yapmış kullanıcının kayıtlı evcil hayvanlarını listeler.")]
+    [Description("Kullanıcının erişebildiği evcil hayvanları listeler: üye için kendi hayvanları, " +
+                 "veteriner hekim için randevusu olan hastaları, admin için tüm hayvanlar.")]
     public async Task<List<EvcilHayvanDto>> EvcilHayvanlarim()
     {
         var k = await BaglamAsync();
-        var liste = await hayvanlar.Sorgu(k).Where(e => e.SahipId == k.UserId).OrderBy(e => e.Ad).ToListAsync();
+        // Rol kuralları (üye/hekim/admin) MVC sayfalarıyla aynı servis sorgusundan gelir.
+        var liste = await hayvanlar.Sorgu(k).OrderBy(e => e.Ad).ToListAsync();
         return liste.Select(e => e.ToDto()).ToList();
     }
 
@@ -65,7 +67,10 @@ public class VetMcpAraclari(
         }
 
         var eslesenler = await hayvanlar.AdaGoreAraAsync(hayvanAdi, k);
-        if (eslesenler.Count == 0) return new HataDto($"'{hayvanAdi}' adında size ait bir evcil hayvan bulunamadı.");
+        if (eslesenler.Count == 0)
+            return new HataDto(k.IsAdmin || k.IsVeteriner
+                ? $"'{hayvanAdi}' adında erişebileceğiniz bir evcil hayvan bulunamadı."
+                : $"'{hayvanAdi}' adında size ait bir evcil hayvan bulunamadı.");
 
         // Kullanıcının kendi hayvanı önceliklidir (bir sahibin aynı adlı iki hayvanı olamaz).
         var secilen = eslesenler.FirstOrDefault(e => e.SahipId == k.UserId)
@@ -77,12 +82,14 @@ public class VetMcpAraclari(
     }
 
     [McpServerTool(Name = "randevularim", ReadOnly = true)]
-    [Description("Kullanıcının randevularını listeler.")]
+    [Description("Kullanıcının randevularını listeler: üye için kendi hayvanlarının randevuları, " +
+                 "veteriner hekim için kendisine alınan randevular, admin için tüm randevular.")]
     public async Task<List<RandevuDto>> Randevularim(
         [Description("true ise yalnızca bugünden sonraki randevular")] bool sadeceYaklasan = true)
     {
         var k = await BaglamAsync();
-        var q = randevular.Sorgu(k).Where(r => r.EvcilHayvan!.SahipId == k.UserId);
+        // Rol kuralları (üye/hekim/admin) hekim paneli ve admin sayfalarıyla aynı servis sorgusundan gelir.
+        var q = randevular.Sorgu(k);
         if (sadeceYaklasan) q = q.Where(r => r.Baslangic >= DateTime.Today);
         var liste = await q.OrderBy(r => r.Baslangic).ToListAsync();
         return liste.Select(r => r.ToDto()).ToList();
