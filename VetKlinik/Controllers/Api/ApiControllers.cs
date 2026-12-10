@@ -22,8 +22,10 @@ public abstract class ApiBase : ControllerBase
         ? NotFound(new HataDto(s.Hatalar.First()))
         : BadRequest(new HataDto("İşlem gerçekleştirilemedi.", s.Hatalar));
 
+    /// <summary>YYYY-MM-DD tarihini çözer; 2000-2100 dışındaki yıllar geçersiz sayılır (uç tarihlerde taşmayı önler).</summary>
     protected static bool TarihCoz(string? metin, out DateOnly tarih) =>
-        DateOnly.TryParseExact(metin, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out tarih);
+        DateOnly.TryParseExact(metin, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out tarih)
+        && tarih.Year is >= 2000 and <= 2100;
 }
 
 /// <summary>POST /api/auth/token — e-posta/şifre ile JWT alır (MCP ve API istemcileri için).</summary>
@@ -84,7 +86,7 @@ public class UygunSaatlerApiController(IRandevuService randevular) : ApiBase
         [FromQuery] int? veterinerId)
     {
         if (!TarihCoz(tarih, out var gun))
-            return BadRequest(new HataDto("tarih parametresi YYYY-MM-DD biçiminde olmalıdır."));
+            return BadRequest(new HataDto("tarih parametresi YYYY-MM-DD biçiminde, 2000-2100 arasında geçerli bir tarih olmalıdır."));
         var sonuc = await randevular.UygunSaatlerAsync(hizmetId, gun, veterinerId);
         return sonuc is null ? NotFound(new HataDto("Hizmet bulunamadı.")) : Ok(sonuc);
     }
@@ -187,8 +189,8 @@ public class RaporlarApiController(IKatalogService katalog) : ApiBase
     public async Task<ActionResult<HizmetRaporuDto>> HizmetRaporu([FromQuery] string? baslangic, [FromQuery] string? bitis)
     {
         DateOnly? b = null, e = null;
-        if (!string.IsNullOrEmpty(baslangic)) { if (!TarihCoz(baslangic, out var x)) return BadRequest(new HataDto("baslangic YYYY-MM-DD olmalı.")); b = x; }
-        if (!string.IsNullOrEmpty(bitis)) { if (!TarihCoz(bitis, out var y)) return BadRequest(new HataDto("bitis YYYY-MM-DD olmalı.")); e = y; }
+        if (!string.IsNullOrEmpty(baslangic)) { if (!TarihCoz(baslangic, out var x)) return BadRequest(new HataDto("baslangic YYYY-MM-DD biçiminde, 2000-2100 arasında olmalı.")); b = x; }
+        if (!string.IsNullOrEmpty(bitis)) { if (!TarihCoz(bitis, out var y)) return BadRequest(new HataDto("bitis YYYY-MM-DD biçiminde, 2000-2100 arasında olmalı.")); e = y; }
         if (b > e) return BadRequest(new HataDto("Başlangıç tarihi bitişten sonra olamaz."));
         return Ok(await katalog.HizmetRaporuAsync(b, e));
     }

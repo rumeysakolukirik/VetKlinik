@@ -101,6 +101,7 @@ Kayıt bütünlüğü: Üye, onaylanmış veya tamamlanmış randevuyu silemez. 
 
 Diğer kurallar:
 - Saati geçmiş bir randevu onaylanamaz, sadece reddedilebilir.
+- Randevu en fazla 6 ay ileriye alınabilir.
 - Bir üyenin iki hayvanı aynı adı taşıyamaz (Pamuk = pamuk). MCP araçları hayvanı adıyla bulduğu için bu kural, yanlış hayvanın seçilmesini önler.
 - Bir hekim yalnızca kendi kliniğinin hizmetlerini verebilir. Böylece randevu, hizmetin göründüğü kliniğin saatlerine göre alınır.
 

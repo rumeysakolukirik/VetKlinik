@@ -34,6 +34,7 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
     // Randevu modelindeki [StringLength] sınırlarıyla aynı (sunucu tarafı doğrulama)
     private const int NotSiniri = 500;
     private const int RedNedeniSiniri = 300;
+    public const int IleriAySiniri = 6; // randevu en fazla kaç ay ileriye alınabilir
 
     /// <summary>Kullanıcının görmeye yetkili olduğu randevular. Id değiştirerek başkasının randevusu görülemez.</summary>
     public IQueryable<Randevu> Sorgu(KullaniciBaglami k)
@@ -57,6 +58,11 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
     {
         var hizmet = await db.Hizmetler.Include(h => h.Klinik).FirstOrDefaultAsync(h => h.Id == hizmetId);
         if (hizmet is null) return null;
+
+        // 6 aydan ileri tarihler için boş saat yoktur (randevu alınamaz); uç tarihlerde taşmayı da önler.
+        if (tarih > DateOnly.FromDateTime(Simdi.AddMonths(IleriAySiniri)))
+            return new UygunSaatlerDto(hizmet.Id, hizmet.Ad, hizmet.SureDakika, hizmet.Ucret,
+                tarih.ToString(DtoDonusturucu.TarihBicimi, CultureInfo.InvariantCulture), []);
 
         var gun = tarih.DayOfWeek;
         var hekimler = await db.Veterinerler
@@ -270,6 +276,10 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
     private async Task<List<string>> UygunlukHatalariAsync(Veteriner vet, Hizmet hizmet, int hayvanId,
         DateTime bas, int? haricRandevuId)
     {
+        // En fazla 6 ay ileriye randevu verilir (ayrıca 31.12.9999 gibi uç tarihlerde taşma olmaz).
+        if (bas > Simdi.AddMonths(IleriAySiniri))
+            return [$"Randevu en fazla {IleriAySiniri} ay ileriye alınabilir (son gün: {Simdi.AddMonths(IleriAySiniri):dd.MM.yyyy})."];
+
         var hatalar = new List<string>();
         var bitis = bas.AddMinutes(hizmet.SureDakika);
 
