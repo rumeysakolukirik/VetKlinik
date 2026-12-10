@@ -45,7 +45,11 @@
                         </form>
                     </div>
                 }
-                @if (r.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+                @if (r.Durum == RandevuDurumu.Onaylandi && r.Baslangic > DateTime.Now)
+                {
+                    <span class="small text-muted" title="Muayene notu randevu saatinde girilebilir"><i class="bi bi-clock"></i> Randevu saati bekleniyor</span>
+                }
+                else if (r.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
                 {
                     <a class="btn btn-sm btn-vet" asp-action="Tamamla" asp-route-id="@r.Id">
                         <i class="bi bi-journal-medical"></i> @(r.Durum == RandevuDurumu.Tamamlandi ? "Notu Düzenle" : "Muayene Notu")

@@ -120,6 +120,7 @@ public class EvcilHayvanlarController(
         var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
         if (hayvan is null) return sonuc!;
         ViewBag.RandevuSayisi = await db.Randevular.CountAsync(r => r.EvcilHayvanId == id);
+        ViewBag.SilinemezSayisi = User.IsInRole(Roller.Admin) ? 0 : await KorunanRandevuSayisiAsync(id);
         return View(hayvan);
     }
 
@@ -128,6 +129,12 @@ public class EvcilHayvanlarController(
     {
         var (hayvan, sonuc) = await DuzenlenebilirGetirAsync(id);
         if (hayvan is null) return sonuc!;
+        // Üye, muayene geçmişini (ve ciro kaydını) hayvanı silerek yok edemez; admin silebilir.
+        if (!User.IsInRole(Roller.Admin) && await KorunanRandevuSayisiAsync(id) > 0)
+        {
+            Bildir("Onaylanmış veya tamamlanmış randevusu olan hayvan silinemez (muayene geçmişi korunur).", "danger");
+            return RedirectToAction(nameof(Details), new { id });
+        }
         FotografSil(hayvan.FotografYolu);
         db.EvcilHayvanlar.Remove(hayvan); // aşı kayıtları ve randevular cascade ile silinir
         await db.SaveChangesAsync();
@@ -136,6 +143,10 @@ public class EvcilHayvanlarController(
     }
 
     // ------------- yardımcılar -------------
+
+    /// <summary>Silinmesine izin verilmeyen (onaylı veya tamamlanmış) randevu sayısı.</summary>
+    private Task<int> KorunanRandevuSayisiAsync(int hayvanId) => db.Randevular.CountAsync(r =>
+        r.EvcilHayvanId == hayvanId && (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi));
 
     private async Task<(EvcilHayvan?, IActionResult?)> DuzenlenebilirGetirAsync(int id)
     {

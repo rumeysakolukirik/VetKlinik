@@ -9,11 +9,22 @@
         <dt class="col-sm-3">Doğum Tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
         <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.Kilo kg</dd>
     </dl>
-    <div class="alert alert-warning mt-3 mb-3">
-        Bu işlem geri alınamaz. Hayvana ait tüm aşı kayıtları ve <strong>@ViewBag.RandevuSayisi</strong> randevu da silinecek.
-    </div>
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-        <button type="submit" class="btn btn-danger">Evet, sil</button>
-        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
-    </form>
+    @if ((int)ViewBag.SilinemezSayisi > 0)
+    {
+        <div class="alert alert-danger mt-3 mb-3">
+            Bu hayvanın onaylanmış veya tamamlanmış <strong>@ViewBag.SilinemezSayisi</strong> randevusu var.
+            Muayene geçmişi korunduğu için silinemez.
+        </div>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Geri dön</a>
+    }
+    else
+    {
+        <div class="alert alert-warning mt-3 mb-3">
+            Bu işlem geri alınamaz. Hayvana ait tüm aşı kayıtları ve <strong>@ViewBag.RandevuSayisi</strong> randevu da silinecek.
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    }
 </div></div>

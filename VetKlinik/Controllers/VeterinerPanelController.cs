@@ -57,6 +57,11 @@ public class VeterinerPanelController(IRandevuService randevular) : AppControlle
         var k = await BaglamAsync();
         var r = await randevular.GetirAsync(id, k);
         if (r is null || r.VeterinerId != k.VeterinerId) return NotFound();
+        if (r.Baslangic > DateTime.Now)
+        {
+            Bildir($"Randevu saati ({r.Baslangic:dd.MM.yyyy HH:mm}) gelmeden muayene notu girilemez.", "warning");
+            return RedirectToAction(nameof(Index));
+        }
         return View(new MuayeneNotuVm { RandevuId = id, Randevu = r, MuayeneNotu = r.MuayeneNotu ?? "" });
     }
 

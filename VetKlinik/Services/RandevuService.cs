@@ -199,6 +199,9 @@ public class RandevuService(AppDbContext db, TimeProvider saat) : IRandevuServic
         if (r is null) return hata!;
         if (r.Durum is not (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi))
             return IslemSonucu.Hata("Yalnızca onaylanmış randevular tamamlanabilir.");
+        // Muayene yapılmadan "tamamlandı" denemez: randevu saati gelmiş olmalı.
+        if (r.Baslangic > Simdi)
+            return IslemSonucu.Hata($"Randevu saati ({r.Baslangic:dd.MM.yyyy HH:mm}) gelmeden muayene notu girilemez.");
         if (string.IsNullOrWhiteSpace(muayeneNotu))
             return IslemSonucu.Hata("Muayene notu boş olamaz.");
         r.Durum = RandevuDurumu.Tamamlandi;

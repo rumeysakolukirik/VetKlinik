@@ -78,6 +78,8 @@ VetKlinik/
 ├── Mcp/               MCP araçları (VetMcpAraclari)
 ├── Dtos/              API ve MCP'nin döndürdüğü DTO'lar
 └── Views/             Razor görünümleri (Bootstrap 5)
+
+araclar/McpIstemci/    MCP sunucusunu test eden küçük C# istemcisi (resmî ModelContextProtocol SDK)
 ```
 
 **İş kuralları tek yerde:** Örneğin randevu çakışma kontrolü yalnızca `RandevuService.UygunlukHatalariAsync` içindedir. MVC'deki "Randevu Al" formu, `POST /api/randevular` ve MCP'deki `randevu_olustur` aracı aynı `IRandevuService.OlusturAsync` metodunu çağırır.
@@ -93,7 +95,9 @@ Bir randevu ancak şu koşulların hepsi sağlanırsa oluşturulur; sağlanmazsa
 5. Hekimin "Bekliyor" veya "Onaylandı" durumundaki başka bir randevusuyla **çakışmamalıdır** (hizmet süresi dahil: `r.Baslangic < yeniBitis && r.Bitis > yeniBaslangic`).
 6. Aynı evcil hayvanın aynı anda başka randevusu olmamalıdır.
 
-Randevu **Bekliyor** durumunda oluşur → Admin veya ilgili hekim **Onaylar / Reddeder** → hekim muayene notu girince **Tamamlandı** olur. Sahip, başlamamış randevusunu **İptal** edebilir.
+Randevu **Bekliyor** durumunda oluşur → Admin veya ilgili hekim **Onaylar / Reddeder** → randevu saati geldikten sonra hekim muayene notu girince **Tamamlandı** olur. Sahip, başlamamış randevusunu **İptal** edebilir.
+
+Kayıt bütünlüğü: Üye, onaylanmış veya tamamlanmış randevuyu silemez. Böyle bir randevusu olan hayvanı da silemez, çünkü muayene geçmişi ve ciro kaydı korunur. Admin bu kayıtları silebilir.
 
 ### Yetkilendirme (id değiştirme koruması)
 
