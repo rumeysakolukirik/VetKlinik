@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Evcil Hayvanlar";
     var k = (KullaniciBaglami)ViewBag.Baglam;
+    var takvimler = (Dictionary<int, AsiTakvimiDto>)ViewBag.Takvimler;
+    static string Tarih(string? iso) => iso is null ? "" : DateOnly.Parse(iso).ToString("dd.MM.yyyy");
 }
 @functions {
     // Fotoğrafı olmayan hayvanlar için türe göre simge
@@ -49,6 +51,27 @@
                     @if (k.IsAdmin || e.SahipId != k.UserId)
                     {
                         <p class="card-text small text-muted mb-0"><i class="bi bi-person"></i> @e.Sahip?.AdSoyad</p>
+                    }
+                    @* Aşı durumu: önce gecikmiş doz, yoksa en yakın doz *@
+                    @if (takvimler.TryGetValue(e.Id, out var t))
+                    {
+                        if (t.GecikmisDozlar.FirstOrDefault() is { } g)
+                        {
+                            <div class="badge bg-danger-subtle text-danger-emphasis text-wrap text-start mt-2">
+                                <i class="bi bi-exclamation-triangle"></i> Gecikmiş doz: @g.AsiAdi (@Tarih(g.SonrakiDozTarihi))
+                                @if (t.GecikmisDozlar.Count > 1) { <span>+@(t.GecikmisDozlar.Count - 1)</span> }
+                            </div>
+                        }
+                        else if (t.YaklasanDozlar.FirstOrDefault() is { } y)
+                        {
+                            <div class="badge bg-success-subtle text-success-emphasis text-wrap text-start mt-2">
+                                <i class="bi bi-shield-plus"></i> Sonraki aşı: @y.AsiAdi (@Tarih(y.SonrakiDozTarihi))
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="badge bg-light text-muted text-wrap text-start mt-2"><i class="bi bi-shield"></i> Planlı aşı yok</div>
+                        }
                     }
                 </div>
                 <div class="card-footer bg-transparent">

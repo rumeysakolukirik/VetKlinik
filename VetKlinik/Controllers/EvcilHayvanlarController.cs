@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Dtos;
 using VetKlinik.Models;
 using VetKlinik.Services;
 using VetKlinik.ViewModels;
@@ -34,6 +35,11 @@ public class EvcilHayvanlarController(
                                      || TurkceArama.Icerir(e.Irk, ara)).ToList();
         ViewBag.Ara = ara;
         ViewBag.Baglam = k;
+        // Her kartta aşı durumu (gecikmiş / sonraki doz) gösterilir; hesap detay sayfasıyla aynı servisten gelir.
+        var takvimler = new Dictionary<int, AsiTakvimiDto>();
+        foreach (var e in liste)
+            if (await hayvanlar.AsiTakvimiAsync(e.Id, k) is { } t) takvimler[e.Id] = t;
+        ViewBag.Takvimler = takvimler;
         return View(liste);
     }
 
