@@ -12,6 +12,7 @@ public interface IEvcilHayvanService
     Task<EvcilHayvan?> GetirAsync(int id, KullaniciBaglami k);
     bool DuzenleyebilirMi(EvcilHayvan e, KullaniciBaglami k);
     Task<EvcilHayvan?> AdaGoreBulAsync(string ad, KullaniciBaglami k);
+    Task<List<EvcilHayvan>> AdaGoreAraAsync(string ad, KullaniciBaglami k);
     Task<AsiTakvimiDto?> AsiTakvimiAsync(int evcilHayvanId, KullaniciBaglami k);
     Task<AsiKaydi?> AsiGetirAsync(int asiId, KullaniciBaglami k);
     Task<bool> AyniAdVarMiAsync(string sahipId, string ad, int? haricId = null);
@@ -40,6 +41,18 @@ public class EvcilHayvanService(AppDbContext db, TimeProvider saat) : IEvcilHayv
 
     /// <summary>Hayvan bilgilerini yalnızca sahibi veya admin değiştirebilir/silebilir.</summary>
     public bool DuzenleyebilirMi(EvcilHayvan e, KullaniciBaglami k) => k.IsAdmin || e.SahipId == k.UserId;
+
+    /// <summary>
+    /// Kullanıcının görebildiği ve adı eşleşen TÜM hayvanlar (Türkçe harf duyarsız).
+    /// Hekim/admin için farklı sahiplerin aynı adlı hayvanları birden fazla sonuç verebilir.
+    /// </summary>
+    public async Task<List<EvcilHayvan>> AdaGoreAraAsync(string ad, KullaniciBaglami k)
+    {
+        var hayvanlar = await Sorgu(k).ToListAsync();
+        ad = ad.Trim();
+        return hayvanlar.Where(e => string.Compare(e.Ad.Trim(), ad, Tr, CompareOptions.IgnoreCase) == 0)
+            .OrderByDescending(e => e.SahipId == k.UserId).ThenBy(e => e.Id).ToList();
+    }
 
     public async Task<EvcilHayvan?> AdaGoreBulAsync(string ad, KullaniciBaglami k)
     {

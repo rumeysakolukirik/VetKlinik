@@ -50,13 +50,30 @@ public class VetMcpAraclari(
     }
 
     [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
-    [Description("Evcil hayvanın geçmiş aşılarını, yaklaşan ve gecikmiş dozlarını döndürür. Örn: 'Pamuk'un bir sonraki aşısı ne zaman?'")]
-    public async Task<object> AsiTakvimi([Description("Evcil hayvanın adı, örn. Pamuk")] string hayvanAdi)
+    [Description("Evcil hayvanın geçmiş aşılarını, yaklaşan ve gecikmiş dozlarını döndürür. Örn: 'Pamuk'un bir sonraki aşısı ne zaman?' " +
+                 "Aynı adda birden fazla hayvan varsa seçenekleri listeler; o zaman evcilHayvanId ile tekrar çağırın.")]
+    public async Task<object> AsiTakvimi(
+        [Description("Evcil hayvanın adı, örn. Pamuk")] string hayvanAdi,
+        [Description("İsteğe bağlı: aynı adda birden fazla hayvan varsa hangisi olduğu (Id)")] int? evcilHayvanId = null)
     {
         var k = await BaglamAsync();
-        var hayvan = await hayvanlar.AdaGoreBulAsync(hayvanAdi, k);
-        if (hayvan is null) return new HataDto($"'{hayvanAdi}' adında size ait bir evcil hayvan bulunamadı.");
-        return (await hayvanlar.AsiTakvimiAsync(hayvan.Id, k))!;
+        if (evcilHayvanId is { } id)
+        {
+            // Id verilse de yetki servis katmanında denetlenir: görülemeyen hayvan için sonuç yok.
+            var takvim = await hayvanlar.AsiTakvimiAsync(id, k);
+            return takvim is null ? new HataDto($"{id} numaralı evcil hayvan bulunamadı.") : takvim;
+        }
+
+        var eslesenler = await hayvanlar.AdaGoreAraAsync(hayvanAdi, k);
+        if (eslesenler.Count == 0) return new HataDto($"'{hayvanAdi}' adında size ait bir evcil hayvan bulunamadı.");
+
+        // Kullanıcının kendi hayvanı önceliklidir (bir sahibin aynı adlı iki hayvanı olamaz).
+        var secilen = eslesenler.FirstOrDefault(e => e.SahipId == k.UserId)
+                      ?? (eslesenler.Count == 1 ? eslesenler[0] : null);
+        if (secilen is null)
+            return new HataDto($"'{hayvanAdi}' adında birden fazla hayvan var. Lütfen evcilHayvanId belirtin.",
+                eslesenler.Select(e => $"{e.Ad} #{e.Id} ({e.Tur}, sahibi {e.Sahip?.AdSoyad})").ToList());
+        return (await hayvanlar.AsiTakvimiAsync(secilen.Id, k))!;
     }
 
     [McpServerTool(Name = "randevularim", ReadOnly = true)]
