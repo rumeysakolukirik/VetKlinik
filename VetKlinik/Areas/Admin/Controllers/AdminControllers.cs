@@ -119,6 +119,7 @@ public class HizmetlerController(AppDbContext db) : AdminController
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("KlinikId,Ad,Aciklama,SureDakika,Ucret")] Hizmet hizmet)
     {
+        await KlinikDogrulaAsync(hizmet.KlinikId);
         if (!ModelState.IsValid) { await KlinikListesiAsync(hizmet.KlinikId); return View(hizmet); }
         db.Hizmetler.Add(hizmet);
         await db.SaveChangesAsync();
@@ -139,6 +140,11 @@ public class HizmetlerController(AppDbContext db) : AdminController
     {
         if (id != hizmet.Id) return BadRequest();
         if (!await db.Hizmetler.AnyAsync(h => h.Id == id)) return NotFound();
+        await KlinikDogrulaAsync(hizmet.KlinikId);
+        // Hizmet başka kliniğe taşınırsa, onu veren hekimler de o klinikte olmalı.
+        if (await db.Veterinerler.AnyAsync(v => v.KlinikId != hizmet.KlinikId && v.Hizmetler.Any(h => h.Id == id)))
+            ModelState.AddModelError(nameof(hizmet.KlinikId),
+                "Bu hizmeti başka klinikteki hekimler veriyor. Önce o hekimlerden bu hizmeti kaldırın.");
         if (!ModelState.IsValid) { await KlinikListesiAsync(hizmet.KlinikId); return View(hizmet); }
         db.Update(hizmet);
         await db.SaveChangesAsync();
@@ -168,6 +174,13 @@ public class HizmetlerController(AppDbContext db) : AdminController
         await db.SaveChangesAsync();
         Bildir("Hizmet silindi.", "warning");
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Formdan gelen klinik numarası gerçekten var mı? (Yoksa veritabanı hatası yerine form uyarısı.)</summary>
+    private async Task KlinikDogrulaAsync(int klinikId)
+    {
+        if (klinikId > 0 && !await db.Klinikler.AnyAsync(k => k.Id == klinikId))
+            ModelState.AddModelError(nameof(Hizmet.KlinikId), "Geçerli bir klinik seçin.");
     }
 
     private async Task KlinikListesiAsync(int? secili = null) =>
@@ -203,6 +216,7 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
     {
         if (!string.IsNullOrEmpty(vm.HesapEmail) && string.IsNullOrEmpty(vm.HesapSifre))
             ModelState.AddModelError(nameof(vm.HesapSifre), "Hesap oluşturmak için şifre girin.");
+        await KlinikVeHizmetDogrulaAsync(vm);
         if (!ModelState.IsValid) { await FormHazirlaAsync(vm); return View(vm); }
 
         var v = new Veteriner
@@ -252,6 +266,7 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
         if (v is null) return NotFound();
         if (v.UserId is null && !string.IsNullOrEmpty(vm.HesapEmail) && string.IsNullOrEmpty(vm.HesapSifre))
             ModelState.AddModelError(nameof(vm.HesapSifre), "Hesap oluşturmak için şifre girin.");
+        await KlinikVeHizmetDogrulaAsync(vm);
         if (!ModelState.IsValid)
         {
             vm.Veteriner.Id = id;
@@ -352,6 +367,27 @@ public class VeterinerlerController(AppDbContext db, UserManager<ApplicationUser
         await db.SaveChangesAsync();
         Bildir("Müsaitlik silindi.", "warning");
         return RedirectToAction(nameof(Musaitlik), new { id = m.VeterinerId });
+    }
+
+    /// <summary>
+    /// Klinik gerçekten var olmalı ve hekim yalnızca kendi kliniğinin hizmetlerini verebilir
+    /// (aksi halde hizmet bir klinikte görünür, randevu diğer kliniğin saatlerine göre alınırdı).
+    /// </summary>
+    private async Task KlinikVeHizmetDogrulaAsync(VeterinerFormVm vm)
+    {
+        var klinikId = vm.Veteriner.KlinikId;
+        if (klinikId <= 0) return; // "Klinik seçin" uyarısını model zaten verir
+        if (!await db.Klinikler.AnyAsync(k => k.Id == klinikId))
+        {
+            ModelState.AddModelError("Veteriner.KlinikId", "Geçerli bir klinik seçin.");
+            return;
+        }
+        var yanlis = await db.Hizmetler
+            .Where(h => vm.SeciliHizmetler.Contains(h.Id) && h.KlinikId != klinikId)
+            .Select(h => h.Ad).ToListAsync();
+        if (yanlis.Count > 0)
+            ModelState.AddModelError(nameof(vm.SeciliHizmetler),
+                "Hekim yalnızca kendi kliniğinin hizmetlerini verebilir. Başka kliniğe ait: " + string.Join(", ", yanlis));
     }
 
     private async Task FormHazirlaAsync(VeterinerFormVm vm)

@@ -26,10 +26,11 @@ public class VeterinerPanelController(IRandevuService randevular) : AppControlle
 
         ViewBag.Durum = durum;
         ViewBag.Gecmis = gecmis;
-        // Yalnızca bugün ve sonrasındaki bekleyenler sayılır (geçmişte kalmış bekleyen randevu onaylanamaz)
+        // Yalnızca saati henüz gelmemiş bekleyenler sayılır (saati geçmiş bekleyen randevu onaylanamaz)
+        var simdi = DateTime.Now;
         ViewBag.BekleyenSayisi = await randevular.Sorgu(k)
             .CountAsync(r => r.VeterinerId == k.VeterinerId && r.Durum == RandevuDurumu.Bekliyor
-                             && r.Baslangic >= DateTime.Today);
+                             && r.Baslangic > simdi);
         var liste = gecmis ? q.OrderByDescending(r => r.Baslangic) : q.OrderBy(r => r.Baslangic);
         return View(await liste.ToListAsync());
     }

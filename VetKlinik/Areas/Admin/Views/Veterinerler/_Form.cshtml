@@ -38,6 +38,8 @@
                 <label class="form-check-label" for="hz-@h.Id">@h.Ad</label>
             </div>
         }
+        <div class="form-text">Hekim yalnızca kendi kliniğinin hizmetlerini verebilir.</div>
+        <span asp-validation-for="SeciliHizmetler" class="text-danger small"></span>
     </div>
 </div>
 <fieldset class="border rounded p-3 mb-3">
